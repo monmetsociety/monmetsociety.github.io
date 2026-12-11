@@ -1,0 +1,3496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="charter">
+  <title>Mongolian Hydrometeorological Society (MonMetSoc)</title>
+
+  <!-- Typography: Libre Caslon Text & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons (Pinned Approved CDN) -->
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces */
+      --background: #f7f4ec;               /* warm cream paper */
+      --surface-container-low: #fffdf8;    /* bright leaf: figure cards, panels */
+      --surface-container: #ece5d4;        /* deeper cream: secondary buttons, filled bands */
+      --surface-container-high: #e3dac4;   /* table header band, hover fill */
+
+      /* Ink */
+      --on-surface: #1c1f26;               /* near-black ink */
+      --on-surface-variant: #4f5360;       /* graphite: captions, secondary text */
+
+      /* Rules */
+      --outline: #b08d57;                  /* brass: rules and borders; text only on navy */
+      --outline-variant: #d9cfb8;          /* pale brass: hairline dividers */
+
+      /* Accents */
+      --primary: #14213d;                  /* deep navy: title band, primary action, links */
+      --on-primary: #f7f4ec;               /* cream on navy */
+      --primary-container: #e3e6ee;        /* pale navy wash: selected row, active state */
+      --on-primary-container: #14213d;
+      --secondary: #2d5a4a;                /* bottle green: favorable notes, second voice */
+      --tertiary: #8a6a35;                 /* dark brass: small accent text on cream/leaf */
+      --error: #9b2c2c;
+      --on-error: #f7f4ec;
+
+      /* Semantics */
+      --positive: #2d5a4a;
+      --warning: #b08d57;
+      --focus: #14213d;
+
+      /* Data series */
+      --data-1: #14213d;                   /* navy */
+      --data-2: #8a6a35;                   /* dark brass */
+      --data-3: #2d5a4a;                   /* bottle green */
+      --data-4: #5b7aa0;                   /* slate blue */
+      --data-context: #c2bba9;             /* context series and gridlines */
+
+      /* Fonts */
+      --font-headline: 'Libre Caslon Text', Georgia, serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-label: 'Inter', sans-serif;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.125rem;
+      --rounded-full: 0.125rem;
+
+      /* Style effects */
+      --brass-rule: 2px solid var(--outline);
+      --hairline: 1px solid var(--outline-variant);
+      --leaf-underline: 0 1px 0 var(--outline-variant);
+
+      /* Type scale for narrative */
+      --display-size: clamp(2.2rem, 1.6rem + 3vw, 3.8rem);
+      --headline-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.4rem);
+      --subhead-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.45rem);
+      --body-size: clamp(0.95rem, 0.92rem + 0.2vw, 1.05rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Reset & Base */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    body {
+      overflow-x: clip;
+      min-height: 100vh;
+      background-color: var(--background);
+      color: var(--on-surface);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img, svg {
+      display: block;
+      max-width: 100%;
+    }
+
+    /* Accessibility focus */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography Utilities */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      line-height: 1.2;
+      color: var(--on-surface);
+    }
+
+    p {
+      margin-bottom: var(--space-md);
+      color: var(--on-surface);
+      line-height: 1.65;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--tertiary);
+      display: inline-block;
+      margin-bottom: var(--space-xs);
+    }
+
+    .kicker-on-navy {
+      color: #dfc89d;
+    }
+
+    /* Top Institutional Notification Bar */
+    .top-bulletin {
+      background: #0d1527;
+      color: #dfc89d;
+      font-size: 0.75rem;
+      padding: var(--space-xs) var(--space-lg);
+      border-bottom: 1px solid #2b3952;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .top-bulletin-items {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .top-bulletin-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .top-bulletin-item svg {
+      width: 14px;
+      height: 14px;
+      stroke: #b08d57;
+    }
+
+    /* Main Navigation Header */
+    .site-nav-wrapper {
+      background: var(--surface-container-low);
+      border-bottom: var(--brass-rule);
+      position: relative;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(20, 33, 61, 0.04);
+    }
+
+    .site-nav-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: var(--space-sm) var(--space-lg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-logo-mark {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+    }
+
+    .brand-text-block {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-family: var(--font-headline);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+    }
+
+    .brand-subtitle {
+      font-size: 0.72rem;
+      font-family: var(--font-label);
+      color: var(--on-surface-variant);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      list-style: none;
+    }
+
+    .nav-link {
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      padding: var(--space-xs) 0;
+      position: relative;
+      transition: color var(--dur-micro) var(--ease-out);
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: var(--primary);
+    }
+
+    .nav-link.active::after, .nav-link:hover::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background-color: var(--outline);
+    }
+
+    .nav-cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--outline);
+      padding: 0.45rem 0.9rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      border-radius: var(--rounded);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .nav-cta-btn:hover {
+      background: #1e315b;
+    }
+
+    /* Defining Treatment 1: Navy Title Band */
+    .title-band {
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-2xl) var(--space-xl) var(--space-2xl);
+      border-bottom: 3px solid var(--outline);
+      position: relative;
+    }
+
+    .title-band::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 35%;
+      background: radial-gradient(circle at 80% 20%, rgba(176, 141, 87, 0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .title-band-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) minmax(0, 1.2fr);
+      gap: var(--space-2xl);
+      align-items: center;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .title-band h1 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: var(--display-size);
+      color: var(--on-primary);
+      line-height: 1.1;
+      margin-bottom: var(--space-md);
+      letter-spacing: -0.01em;
+    }
+
+    .title-band h1 span.brass-highlight {
+      color: #e5cb9b;
+      font-style: italic;
+    }
+
+    .title-band .motto-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(176, 141, 87, 0.6);
+      background: rgba(176, 141, 87, 0.12);
+      color: #ebd7b3;
+      padding: 0.35rem 0.8rem;
+      border-radius: var(--rounded);
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+      margin-bottom: var(--space-md);
+    }
+
+    .title-band .lede {
+      font-size: 1.1rem;
+      line-height: 1.6;
+      color: color-mix(in srgb, var(--on-primary) 82%, var(--primary));
+      margin-bottom: var(--space-xl);
+      max-width: 62ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .btn-primary-charter {
+      background: #b08d57;
+      color: #14213d;
+      border: 1px solid #b08d57;
+      padding: 0.75rem 1.4rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      border-radius: var(--rounded);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-primary-charter:hover {
+      background: #c7a46d;
+      color: #0c1629;
+    }
+
+    .btn-secondary-charter {
+      background: transparent;
+      color: var(--on-primary);
+      border: 1px solid rgba(247, 244, 236, 0.45);
+      padding: 0.75rem 1.4rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      border-radius: var(--rounded);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-secondary-charter:hover {
+      border-color: #b08d57;
+      color: #ebd7b3;
+      background: rgba(176, 141, 87, 0.1);
+    }
+
+    /* Emblem Showcase Hero Panel */
+    .hero-emblem-showcase {
+      background: rgba(255, 253, 248, 0.04);
+      border: 1px solid rgba(176, 141, 87, 0.35);
+      border-radius: var(--rounded);
+      padding: var(--space-xl);
+      text-align: center;
+      position: relative;
+      backdrop-filter: blur(4px);
+    }
+
+    .hero-emblem-svg-container {
+      width: 220px;
+      height: 220px;
+      margin: 0 auto var(--space-md);
+      filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.35));
+      transition: transform var(--dur-short) var(--ease-out);
+    }
+
+    .hero-emblem-svg-container:hover {
+      transform: scale(1.03);
+    }
+
+    .emblem-caption-title {
+      font-family: var(--font-headline);
+      font-size: 1.05rem;
+      color: #ebd7b3;
+      margin-bottom: var(--space-xs);
+    }
+
+    .emblem-caption-sub {
+      font-size: 0.8rem;
+      color: #b7bece;
+      line-height: 1.45;
+    }
+
+    /* Defining Treatment 3 & 4: Figures Strip */
+    .stat-strip-section {
+      max-width: 1280px;
+      margin: calc(-1 * var(--space-lg)) auto var(--space-2xl);
+      padding: 0 var(--space-lg);
+      position: relative;
+      z-index: 10;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: var(--space-md);
+    }
+
+    .figure-card {
+      background: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: 0 4px 16px rgba(20, 33, 61, 0.06), var(--leaf-underline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      position: relative;
+      transition: transform var(--dur-micro) var(--ease-out);
+    }
+
+    .figure-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .figure-label {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+
+    .figure-value {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: 2.2rem;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums lining-nums;
+      color: var(--primary);
+    }
+
+    .figure-delta {
+      color: var(--tertiary);
+      font-size: 0.8rem;
+      font-weight: 500;
+      margin-top: var(--space-xs);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .figure-delta.favorable {
+      color: var(--secondary);
+    }
+
+    /* Main Content Layout Container */
+    .content-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 var(--space-lg) var(--space-3xl);
+    }
+
+    /* Defining Treatment 5: Brass Section Rule */
+    .section-head {
+      border-top: var(--brass-rule);
+      padding-top: var(--space-md);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-xl);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .section-head-title-group h2 {
+      font-size: var(--headline-size);
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    .section-head-meta {
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Asymmetric Grid Layouts */
+    .split-layout-main-side {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1.1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    /* Cards & Panels */
+    .leaf-panel {
+      background: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded);
+      padding: var(--space-xl);
+      margin-bottom: var(--space-xl);
+    }
+
+    .leaf-panel-inner-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: var(--space-sm);
+    }
+
+    /* Interactive Emblem Anatomy Explorer */
+    .symbol-explorer {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-top: var(--brass-rule);
+      border-radius: var(--rounded);
+      padding: var(--space-xl);
+      margin-bottom: var(--space-2xl);
+    }
+
+    .symbol-layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: var(--space-xl);
+      align-items: center;
+    }
+
+    .symbol-svg-interactive {
+      background: #faf8f2;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .symbol-svg-interactive img {
+      width: 220px;
+      height: 220px;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.08));
+    }
+
+    .symbol-buttons-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+
+    .symbol-btn {
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      font-size: 0.78rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: var(--rounded);
+      cursor: pointer;
+      font-weight: 500;
+      transition: all var(--dur-micro) var(--ease-out);
+    }
+
+    .symbol-btn:hover {
+      background: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+
+    .symbol-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--outline);
+    }
+
+    .symbol-detail-card {
+      background: #faf8f2;
+      border: 1px solid var(--outline-variant);
+      border-left: 3px solid var(--outline);
+      padding: var(--space-lg);
+      border-radius: var(--rounded);
+      min-height: 220px;
+    }
+
+    .symbol-detail-card h3 {
+      font-size: 1.25rem;
+      color: var(--primary);
+      margin-bottom: var(--space-xs);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .symbol-detail-card .author-note {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--tertiary);
+      margin-top: var(--space-md);
+      border-top: var(--hairline);
+      padding-top: var(--space-xs);
+    }
+
+    /* Official Certificate Card (Source 3) */
+    .cert-official-card {
+      background: #fffdf8;
+      border: 2px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      position: relative;
+      box-shadow: 0 4px 18px rgba(176, 141, 87, 0.12);
+    }
+
+    .cert-seal-stamp {
+      position: absolute;
+      top: var(--space-lg);
+      right: var(--space-lg);
+      width: 72px;
+      height: 72px;
+      border: 2px dashed var(--outline);
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--tertiary);
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 4px;
+      transform: rotate(-8deg);
+    }
+
+    .cert-header {
+      border-bottom: 1px double var(--outline);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+      max-width: 80%;
+    }
+
+    .cert-title {
+      font-family: var(--font-headline);
+      font-size: 1.15rem;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .cert-sub {
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+    }
+
+    .cert-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+      font-size: 0.85rem;
+    }
+
+    .cert-field-name {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+    }
+
+    .cert-field-val {
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    /* Historical Timeline */
+    .timeline-container {
+      position: relative;
+      margin-top: var(--space-lg);
+    }
+
+    .timeline-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 140px;
+      width: 2px;
+      background: var(--outline-variant);
+    }
+
+    .timeline-entry {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: var(--space-xl);
+      margin-bottom: var(--space-lg);
+      position: relative;
+    }
+
+    .timeline-date-col {
+      text-align: right;
+      font-family: var(--font-label);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--tertiary);
+      padding-top: 2px;
+    }
+
+    .timeline-card {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-left: 3px solid var(--outline);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded);
+      position: relative;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    }
+
+    .timeline-card::before {
+      content: '';
+      position: absolute;
+      top: 10px;
+      left: -28px;
+      width: 10px;
+      height: 10px;
+      background: var(--outline);
+      border: 2px solid var(--background);
+      border-radius: 50%;
+    }
+
+    .timeline-title {
+      font-family: var(--font-headline);
+      font-size: 1.08rem;
+      color: var(--primary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .timeline-attendees {
+      margin-top: var(--space-xs);
+      padding-top: var(--space-xs);
+      border-top: var(--hairline);
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Filterable Projects Section */
+    .project-controls-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+
+    .filter-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-chip {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--rounded);
+      cursor: pointer;
+      transition: all var(--dur-micro) var(--ease-out);
+    }
+
+    .filter-chip:hover {
+      background: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+
+    .filter-chip.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .search-input-box {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: 0.45rem 0.85rem;
+      font-size: 0.85rem;
+      color: var(--on-surface);
+      width: 260px;
+      font-family: inherit;
+    }
+
+    .search-input-box:focus {
+      border-color: var(--primary);
+      outline: none;
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: var(--space-lg);
+    }
+
+    .project-card {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-top: 3px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .project-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(20, 33, 61, 0.07);
+    }
+
+    .project-tag-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-xs);
+    }
+
+    .project-partner-badge {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-container);
+      padding: 2px 6px;
+      border-radius: var(--rounded);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .project-year-badge {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--tertiary);
+      font-weight: 600;
+    }
+
+    .project-title {
+      font-family: var(--font-headline);
+      font-size: 1.15rem;
+      color: var(--primary);
+      margin-bottom: var(--space-xs);
+      line-height: 1.25;
+    }
+
+    .project-desc {
+      font-size: 0.86rem;
+      color: var(--on-surface-variant);
+      line-height: 1.55;
+      margin-bottom: var(--space-md);
+      flex-grow: 1;
+    }
+
+    .project-metrics-strip {
+      background: #faf8f2;
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-xs);
+      font-size: 0.78rem;
+    }
+
+    .project-metric-label {
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+    }
+
+    .project-metric-val {
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    /* Embedded Interactive Simulator Tool: Spring Flood Risk Calculator */
+    .calculator-panel {
+      background: var(--surface-container-low);
+      border: 2px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-xl);
+      margin: var(--space-2xl) 0;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    }
+
+    .calculator-header {
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .calculator-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.6fr);
+      gap: var(--space-xl);
+    }
+
+    .control-group {
+      margin-bottom: var(--space-md);
+    }
+
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      margin-bottom: 6px;
+    }
+
+    .control-val-display {
+      font-family: var(--font-label);
+      color: var(--tertiary);
+      font-weight: 700;
+    }
+
+    .slider-charter {
+      width: 100%;
+      height: 6px;
+      accent-color: var(--primary);
+      background: var(--surface-container-high);
+      border-radius: var(--rounded);
+      cursor: pointer;
+    }
+
+    .calc-output-card {
+      background: #faf8f2;
+      border: 1px solid var(--outline-variant);
+      border-top: 3px solid var(--outline);
+      padding: var(--space-lg);
+      border-radius: var(--rounded);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .calc-score-display {
+      text-align: center;
+      padding: var(--space-md) 0;
+    }
+
+    .calc-large-number {
+      font-family: var(--font-headline);
+      font-size: 3rem;
+      line-height: 1;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .risk-badge {
+      display: inline-block;
+      padding: 0.25rem 0.85rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-radius: var(--rounded);
+    }
+
+    .risk-low { background: #e3efe8; color: #2d5a4a; border: 1px solid #9dc4b4; }
+    .risk-medium { background: #fcf4e4; color: #8a6a35; border: 1px solid #d9c293; }
+    .risk-high { background: #faeae9; color: #9b2c2c; border: 1px solid #e2a9a7; }
+
+    /* Interactive Bylaws / Charter Explorer */
+    .bylaws-accordion {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .bylaw-item {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+
+    .bylaw-toggle {
+      width: 100%;
+      text-align: left;
+      padding: var(--space-md) var(--space-lg);
+      background: transparent;
+      border: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-headline);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+      transition: background var(--dur-micro) var(--ease-out);
+    }
+
+    .bylaw-toggle:hover {
+      background: var(--surface-container);
+    }
+
+    .bylaw-toggle svg {
+      width: 18px;
+      height: 18px;
+      transition: transform var(--dur-micro) var(--ease-out);
+    }
+
+    .bylaw-item.open .bylaw-toggle svg {
+      transform: rotate(180deg);
+    }
+
+    .bylaw-content {
+      display: none;
+      padding: 0 var(--space-lg) var(--space-md);
+      font-size: 0.9rem;
+      color: var(--on-surface);
+      line-height: 1.6;
+      border-top: var(--hairline);
+    }
+
+    .bylaw-item.open .bylaw-content {
+      display: block;
+    }
+
+    /* Membership Application Section */
+    .membership-section {
+      background: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded);
+      padding: var(--space-xl);
+      margin-top: var(--space-2xl);
+    }
+
+    .membership-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.8fr);
+      gap: var(--space-2xl);
+      align-items: start;
+    }
+
+    .tier-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+
+    .tier-card {
+      background: #faf8f2;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      cursor: pointer;
+      transition: all var(--dur-micro) var(--ease-out);
+    }
+
+    .tier-card:hover, .tier-card.selected {
+      border-color: var(--outline);
+      background: #fffdf8;
+      box-shadow: 0 2px 8px rgba(176, 141, 87, 0.15);
+    }
+
+    .tier-card.selected {
+      border-left: 4px solid var(--outline);
+    }
+
+    .tier-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .tier-title {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 0.95rem;
+    }
+
+    .tier-fee {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--tertiary);
+    }
+
+    .tier-desc {
+      font-size: 0.8rem;
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+
+    /* Form Inputs */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-md);
+    }
+
+    .form-field-full {
+      grid-column: 1 / -1;
+    }
+
+    .charter-form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .charter-form-group label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .charter-input, .charter-select, .charter-textarea {
+      background: #faf8f2;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: 0.6rem 0.8rem;
+      font-size: 0.88rem;
+      color: var(--on-surface);
+      font-family: inherit;
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .charter-input:focus, .charter-select:focus, .charter-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .charter-textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .form-submit-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+
+    .status-msg-box {
+      font-size: 0.82rem;
+      display: none;
+      padding: 0.4rem 0.8rem;
+      border-radius: var(--rounded);
+    }
+
+    .status-msg-box.success {
+      display: inline-flex;
+      background: #e6f4ea;
+      color: #137333;
+      border: 1px solid #ceead6;
+    }
+
+    .status-msg-box.draft {
+      display: inline-flex;
+      background: #fef7e0;
+      color: #b06000;
+      border: 1px solid #feefc3;
+    }
+
+    /* Interactive Membership Badge Card Preview */
+    .member-preview-card {
+      background: linear-gradient(135deg, #14213d 0%, #1e335e 100%);
+      color: #f7f4ec;
+      border: 1px solid #b08d57;
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      margin-top: var(--space-lg);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(20, 33, 61, 0.25);
+    }
+
+    .member-preview-card::after {
+      content: '';
+      position: absolute;
+      top: -30px;
+      right: -30px;
+      width: 140px;
+      height: 140px;
+      border: 1px solid rgba(176, 141, 87, 0.25);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .card-head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(176, 141, 87, 0.4);
+      padding-bottom: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+
+    .card-society-name {
+      font-size: 0.72rem;
+      font-family: var(--font-label);
+      letter-spacing: 0.08em;
+      color: #dfc89d;
+      text-transform: uppercase;
+    }
+
+    .card-member-id {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #b08d57;
+    }
+
+    .card-member-name {
+      font-family: var(--font-headline);
+      font-size: 1.3rem;
+      color: #ffffff;
+      margin-bottom: 2px;
+    }
+
+    .card-member-role {
+      font-size: 0.8rem;
+      color: #c9d2e5;
+      margin-bottom: var(--space-md);
+    }
+
+    .card-footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: 0.72rem;
+      color: #9eb0d3;
+    }
+
+    /* Contact & Official Inquiries */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.7fr);
+      gap: var(--space-2xl);
+    }
+
+    .contact-info-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .contact-info-item {
+      display: flex;
+      gap: var(--space-md);
+      align-items: flex-start;
+    }
+
+    .contact-icon-bubble {
+      width: 38px;
+      height: 38px;
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .contact-icon-bubble svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .contact-label {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+
+    .contact-value {
+      font-size: 0.95rem;
+      color: var(--on-surface);
+      font-weight: 500;
+    }
+
+    /* Footer */
+    .site-footer {
+      background: #0e172a;
+      color: #c4cddf;
+      border-top: 3px solid var(--outline);
+      padding: var(--space-2xl) var(--space-lg) var(--space-lg);
+    }
+
+    .footer-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: var(--space-2xl);
+      padding-bottom: var(--space-xl);
+      border-bottom: 1px solid #23314f;
+    }
+
+    .footer-brand h3 {
+      color: #f7f4ec;
+      font-size: 1.25rem;
+      margin-bottom: var(--space-xs);
+    }
+
+    .footer-brand p {
+      font-size: 0.85rem;
+      color: #92a0bd;
+      max-width: 48ch;
+    }
+
+    .footer-col-title {
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #dfc89d;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: var(--space-md);
+    }
+
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      font-size: 0.84rem;
+    }
+
+    .footer-links a {
+      color: #9aa8c4;
+      text-decoration: none;
+      transition: color var(--dur-micro) var(--ease-out);
+    }
+
+    .footer-links a:hover {
+      color: #dfc89d;
+    }
+
+    .footer-bottom-bar {
+      max-width: 1280px;
+      margin: var(--space-lg) auto 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      font-size: 0.78rem;
+      color: #7181a3;
+    }
+
+    /* Responsive Queries */
+    @media (max-width: 960px) {
+      .title-band-container {
+        grid-template-columns: 1fr;
+      }
+      .split-layout-main-side {
+        grid-template-columns: 1fr;
+      }
+      .symbol-layout {
+        grid-template-columns: 1fr;
+      }
+      .calculator-layout {
+        grid-template-columns: 1fr;
+      }
+      .membership-grid {
+        grid-template-columns: 1fr;
+      }
+      .contact-grid {
+        grid-template-columns: 1fr;
+      }
+      .footer-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .site-nav-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .nav-links {
+        display: none; /* Mobile collapse */
+      }
+      .timeline-container::before {
+        left: 20px;
+      }
+      .timeline-entry {
+        grid-template-columns: 1fr;
+        padding-left: 36px;
+      }
+      .timeline-date-col {
+        text-align: left;
+      }
+      .timeline-card::before {
+        left: -22px;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .projects-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* President's Greeting Section */
+    .greeting-panel {
+      background: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded);
+      padding: var(--space-xl);
+      margin-bottom: var(--space-2xl);
+    }
+
+    .greeting-header-title {
+      text-align: center;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      color: var(--primary);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: var(--space-lg);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+
+    .greeting-body-flow {
+      font-size: var(--body-size);
+      line-height: 1.75;
+      color: var(--on-surface);
+    }
+
+    .greeting-portrait-wrap {
+      float: left;
+      width: 210px;
+      margin: 0 var(--space-lg) var(--space-md) 0;
+      border: 1px solid var(--outline-variant);
+      border-top: 3px solid var(--outline);
+      background: #faf8f2;
+      padding: 6px;
+      border-radius: var(--rounded);
+    }
+
+    .greeting-portrait-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: cover;
+    }
+
+    .greeting-salutation {
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: var(--space-sm);
+      font-size: 1.05rem;
+    }
+
+    .greeting-body-flow p {
+      text-align: justify;
+      margin-bottom: var(--space-md);
+    }
+
+    .greeting-signature {
+      clear: both;
+      text-align: right;
+      margin-top: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+
+    .greeting-sign-name {
+      font-family: var(--font-headline);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .greeting-sign-role {
+      font-size: 0.88rem;
+      color: var(--on-surface-variant);
+      margin-top: 2px;
+    }
+
+    @media (max-width: 640px) {
+      .greeting-portrait-wrap {
+        float: none;
+        width: 180px;
+        margin: 0 auto var(--space-md);
+      }
+    }
+
+    /* Founding Leaders Tribute Section */
+    .founders-grid {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      margin-top: var(--space-md);
+    }
+
+    .founder-profile-card {
+      display: grid;
+      grid-template-columns: 165px 1fr;
+      gap: var(--space-lg);
+      background: #faf8f2;
+      border: 1px solid var(--outline-variant);
+      border-left: 3px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      align-items: start;
+    }
+
+    .founder-photo-box {
+      width: 165px;
+      background: #ffffff;
+      border: 1px solid var(--outline-variant);
+      padding: 5px;
+      border-radius: var(--rounded);
+      box-shadow: 0 2px 8px rgba(20, 33, 61, 0.06);
+    }
+
+    .founder-photo-box img {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: cover;
+    }
+
+    .founder-bio-content h4 {
+      font-family: var(--font-headline);
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .founder-role-tag {
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--tertiary);
+      margin-bottom: var(--space-sm);
+      display: block;
+    }
+
+    .founder-bio-content p {
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: var(--on-surface);
+      margin-bottom: var(--space-sm);
+      text-align: justify;
+    }
+
+    .founder-bio-content p:last-child {
+      margin-bottom: 0;
+    }
+
+    @media (max-width: 640px) {
+      .founder-profile-card {
+        grid-template-columns: 1fr;
+      }
+      .founder-photo-box {
+        width: 150px;
+        margin: 0 auto;
+      }
+    }
+
+    /* News & Events Section */
+    .news-article-card {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded);
+      padding: var(--space-xl);
+      margin-bottom: var(--space-2xl);
+    }
+
+    .news-meta-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-bottom: var(--space-sm);
+    }
+
+    .news-category-badge {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      background: var(--primary-container);
+      border: 1px solid var(--outline-variant);
+      padding: 3px 8px;
+      border-radius: var(--rounded);
+    }
+
+    .news-date-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--tertiary);
+    }
+
+    .news-headline {
+      font-family: var(--font-headline);
+      font-size: clamp(1.35rem, 1.15rem + 0.9vw, 1.85rem);
+      color: var(--primary);
+      margin-bottom: var(--space-xs);
+      line-height: 1.25;
+    }
+
+    .news-subhead {
+      font-size: 0.95rem;
+      color: var(--on-surface-variant);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-lg);
+      border-bottom: var(--hairline);
+    }
+
+    .news-gallery {
+      margin-bottom: var(--space-lg);
+    }
+
+    .news-gallery-main {
+      border: 1px solid var(--outline-variant);
+      background: #faf8f2;
+      padding: 6px;
+      border-radius: var(--rounded);
+      margin-bottom: var(--space-sm);
+    }
+
+    .news-gallery-main img {
+      width: 100%;
+      max-height: 520px;
+      object-fit: cover;
+      object-position: center 45%;
+      border-radius: var(--rounded);
+    }
+
+    .news-gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-sm);
+    }
+
+    .news-gallery-thumb {
+      border: 1px solid var(--outline-variant);
+      background: #faf8f2;
+      padding: 5px;
+      border-radius: var(--rounded);
+    }
+
+    .news-gallery-thumb img {
+      width: 100%;
+      height: 195px;
+      object-fit: cover;
+      border-radius: var(--rounded);
+    }
+
+    .news-body p {
+      font-size: var(--body-size);
+      line-height: 1.75;
+      text-align: justify;
+      color: var(--on-surface);
+      margin-bottom: var(--space-md);
+    }
+
+    .news-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    @media (max-width: 640px) {
+      .news-article-card {
+        padding: var(--space-lg);
+      }
+      .news-gallery-grid {
+        grid-template-columns: 1fr;
+      }
+      .news-gallery-thumb img {
+        height: 220px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Institutional Notice Ribbon -->
+  <aside class="top-bulletin" aria-label="Official Registration Information">
+    <div class="top-bulletin-items">
+      <span class="top-bulletin-item">
+        <i data-lucide="shield-check" aria-hidden="true"></i>
+        <span>MOJHA Order No. 287 | Certificate №2801 | Reg. ID: 1025074</span>
+      </span>
+      <span class="top-bulletin-item">
+        <i data-lucide="calendar" aria-hidden="true"></i>
+        <span>Established: September 19, 2002</span>
+      </span>
+    </div>
+    <div class="top-bulletin-items">
+      <span class="top-bulletin-item">
+        <i data-lucide="map-pin" aria-hidden="true"></i>
+        <span>Ulaanbaatar, Khudaldaanii Street-5, Room 218</span>
+      </span>
+      <span class="top-bulletin-item">
+        <i data-lucide="globe" aria-hidden="true"></i>
+        <span>monmetsociety.org</span>
+      </span>
+    </div>
+  </aside>
+
+  <!-- Sticky Institutional Navigation Header -->
+  <header class="site-nav-wrapper">
+    <div class="site-nav-inner">
+      <a href="#home" class="brand-group" aria-label="Mongolian Hydrometeorological Society Home">
+        <!-- Logo Mark -->
+        <div class="brand-logo-mark">
+          <img src="logo.png" alt="MonMetSoc Logo" style="width: 48px; height: 48px; object-fit: contain;">
+        </div>
+        <div class="brand-text-block">
+          <span class="brand-title">Mongolian Hydrometeorological Society</span>
+          <span class="brand-subtitle">MonMetSoc • Scientific Non-Governmental Organization</span>
+        </div>
+      </a>
+
+      <nav aria-label="Main Menu">
+        <ul class="nav-links">
+          <li><a href="#greeting" class="nav-link">Greeting</a></li>
+          <li><a href="#news" class="nav-link">News</a></li>
+          <li><a href="#about" class="nav-link">About Us</a></li>
+          <li><a href="#emblem" class="nav-link">Symbolism</a></li>
+          <li><a href="#projects" class="nav-link">Projects & Research</a></li>
+          <li><a href="#calculator" class="nav-link">Flood Model</a></li>
+          <li><a href="#charter-bylaws" class="nav-link">Charter & Certificate</a></li>
+          <li><a href="#membership" class="nav-link">Membership</a></li>
+          <li><a href="#contact" class="nav-link">Contact</a></li>
+        </ul>
+      </nav>
+
+
+    </div>
+  </header>
+
+  <!-- Defining Treatment 1: Full-Width Navy Title Band -->
+  <section id="home" class="title-band">
+    <div class="title-band-container">
+      <div class="hero-content">
+        <div class="motto-badge">
+          <i data-lucide="sparkles" style="width:14px;height:14px;stroke:#ebd7b3;"></i>
+          <span>MOTTO: Knowledge of Nature, Weather, and Water Science — A Social Asset</span>
+        </div>
+        <span class="kicker kicker-on-navy">CONTINUOUS DEDICATION SINCE 2002</span>
+        <h1>Mongolia’s <span class="brass-highlight">Premier Scientific Union</span> in Climate & Hydrometeorology</h1>
+        <p class="lede">
+          A public-serving non-governmental organization advancing hydrometeorological and environmental monitoring science, technology, and research—making them a continuous resource for public and private institutions, international organizations, and citizens through advisory services and multifaceted scientific partnerships.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#projects" class="btn-primary-charter">
+            <i data-lucide="folder-kanban" style="width:16px;height:16px;"></i>
+            <span>View Research Works</span>
+          </a>
+          <a href="#emblem" class="btn-secondary-charter">
+            <i data-lucide="compass" style="width:16px;height:16px;"></i>
+            <span>Three-Eyed Jewel Symbolism</span>
+          </a>
+          <a href="#charter-bylaws" class="btn-secondary-charter">
+            <i data-lucide="scroll" style="width:16px;height:16px;"></i>
+            <span>Society Charter (9 Articles)</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Hero Emblem Interactive Showcase -->
+      <div class="hero-emblem-showcase">
+        <div class="hero-emblem-svg-container" id="hero-emblem-svg-wrap">
+          <img src="logo.png" alt="Official Emblem of the Mongolian Hydrometeorological Society" style="width: 100%; height: 100%; object-fit: contain;">
+        </div>
+        <div class="emblem-caption-title">Three-Eyed Chandmani Jewel — Society Emblem</div>
+        <div class="emblem-caption-sub">
+          Created by artist and designer Sh. Choijil in 2003. Symbolizes observing air, water, and land across past, present, and future.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Defining Treatment 3 & 4: Figures and Key Metrics Strip -->
+  <section class="stat-strip-section" aria-label="Key Quantitative Indicators">
+    <div class="stat-grid">
+      <div class="figure-card">
+        <div class="figure-label">Established</div>
+        <div class="figure-value tabular-nums">2002.09.19</div>
+        <div class="figure-delta favorable">
+          <i data-lucide="file-check-2" style="width:14px;height:14px;"></i>
+          <span>MOJHA Order No. 287</span>
+        </div>
+      </div>
+
+      <div class="figure-card">
+        <div class="figure-label">Registration Number</div>
+        <div class="figure-value tabular-nums">№ 2801</div>
+        <div class="figure-delta">
+          <i data-lucide="hash" style="width:14px;height:14px;"></i>
+          <span>Reg. ID: 1025074</span>
+        </div>
+      </div>
+
+      <div class="figure-card">
+        <div class="figure-label">Historical Legacy</div>
+        <div class="figure-value tabular-nums">24+ Yrs</div>
+        <div class="figure-delta favorable">
+          <i data-lucide="trending-up" style="width:14px;height:14px;"></i>
+          <span>Continuous Research</span>
+        </div>
+      </div>
+
+      <div class="figure-card">
+        <div class="figure-label">Major Projects Implemented</div>
+        <div class="figure-value tabular-nums">35+</div>
+        <div class="figure-delta favorable">
+          <i data-lucide="globe-2" style="width:14px;height:14px;"></i>
+          <span>UN, JICA, National Projects</span>
+        </div>
+      </div>
+
+      <div class="figure-card">
+        <div class="figure-label">Antarctic Research History</div>
+        <div class="figure-value tabular-nums">30+ Yrs</div>
+        <div class="figure-delta">
+          <i data-lucide="award" style="width:14px;height:14px;"></i>
+          <span>Notes from the Icy Continent</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Body Content Flow -->
+  <main class="content-container">
+
+    <!-- PRESIDENT'S GREETING -->
+    <section id="greeting" class="greeting-panel" aria-label="President's Greeting">
+      <div style="text-align: center;">
+        <span class="kicker">MESSAGE FROM THE PRESIDENT</span>
+      </div>
+      <h2 class="greeting-header-title">President’s Greeting</h2>
+
+      <div class="greeting-body-flow">
+        <div class="greeting-portrait-wrap">
+          <img src="JB.jpg" alt="Dr. Batbayar Jadamba (Ph.D), President of the Mongolian Hydrometeorological Society">
+        </div>
+
+        <div class="greeting-salutation">
+          Distinguished Scientists and Researchers, Colleagues, and Honored Guests:
+        </div>
+
+        <p>
+          On behalf of all members, the Academic Council, and the Board of Directors of the Mongolian Hydrometeorological Society, I extend my warmest and most sincere greetings to you as you visit our newly updated official website (monmetsociety.org)! In an era of intensifying global climate change and increasingly frequent extreme weather events, accurate and reliable hydrometeorological and environmental monitoring data, alongside professional advisory services, has become a decisive factor in ensuring national sustainable development and public safety.
+        </p>
+
+        <p>
+          Since its establishment in September 2002, our Society has operated steadily for 24 years, uniting the intellectual strength of scientists and specialists across the sector. The four cardinal directions and eight intercardinal points of the compass, together with the “Three-Eyed Chandmani Jewel” in our official emblem, symbolize the light of scientific intellect perceiving the past, present, and future of the atmosphere, water, and earth, while embodying our high ethical commitment to conducting research and analysis along an independent, true, and pure path.
+        </p>
+
+        <p>
+          This renewed digital platform will serve as an open repository for hydrometeorological and environmental research, a forum for scientific conferences and discussions, and a bridge for creative collaboration among our members. Moving forward, we remain ever open to introducing advanced solutions in satellite remote sensing and artificial intelligence, and to partnering with governmental bodies, international organizations, and private-sector partners. Let us strive together for the harmony of Mongolia’s mother nature and sustainable development!
+        </p>
+      </div>
+
+      <div class="greeting-signature">
+        <div class="greeting-sign-name">Batbayar JADAMBA (Ph.D)</div>
+        <div class="greeting-sign-role">President of the Mongolian Hydrometeorological Society</div>
+      </div>
+    </section>
+
+    <!-- NEWS & EVENTS SECTION -->
+    <section id="news" style="margin-bottom: var(--space-2xl);">
+      <div class="section-head">
+        <div class="section-head-title-group">
+          <span class="kicker">NEWS &amp; INTERNATIONAL COOPERATION</span>
+          <h2>Latest News &amp; Events</h2>
+        </div>
+        <div class="section-head-meta">
+          <span>Official Announcements &amp; Bilateral Partnerships</span>
+        </div>
+      </div>
+
+      <article class="news-article-card">
+        <div class="news-meta-bar">
+          <span class="news-category-badge">International Cooperation</span>
+          <span class="news-date-tag tabular-nums">
+            <i data-lucide="calendar" style="width:14px;height:14px;"></i>
+            <span>November 16, 2026</span>
+          </span>
+        </div>
+
+        <h3 class="news-headline">MEMORANDUM OF UNDERSTANDING SIGNED</h3>
+        <div class="news-subhead">
+          Korean Meteorological Society &amp; Mongolian Hydrometeorological Society Establish Bilateral Partnership
+        </div>
+
+        <!-- 4 Photos Gallery -->
+        <div class="news-gallery">
+          <div class="news-gallery-main">
+            <img src="mou-group.jpg" alt="MOU Signing Ceremony - Korean Meteorological Society and Mongolian Hydrometeorological Society Group Photo">
+          </div>
+          <div class="news-gallery-grid">
+            <div class="news-gallery-thumb">
+              <img src="mou-signing.jpg" alt="Prof. Cheol-Hee Kim and Dr. J. Batbayar Signing the MOU">
+            </div>
+            <div class="news-gallery-thumb">
+              <img src="mou-presenting.jpg" alt="Presidents Presenting the Signed Memorandum of Understanding">
+            </div>
+            <div class="news-gallery-thumb">
+              <img src="mou-handshake.jpg" alt="Handshake Between Presidents After Signing the MOU">
+            </div>
+          </div>
+        </div>
+
+        <div class="news-body">
+          <p>
+            On November 16, 2026, a Memorandum of Understanding (MOU) was officially established between the <strong>Korean Meteorological Society</strong> and the <strong>Mongolian Hydrometeorological Society</strong>.
+          </p>
+          <p>
+            The bilateral agreement was signed and ratified by <strong>Professor Cheol-Hee Kim</strong>, President of the Korean Meteorological Society, and <strong>Dr. J. Batbayar</strong>, President of the Mongolian Hydrometeorological Society.
+          </p>
+          <p>
+            In line with the objectives of the agreement, both parties expressed their mutual commitment to making joint efforts to coordinate, support, and advance meteorological science and research in Mongolia and the Republic of Korea.
+          </p>
+          <p>
+            To achieve these goals and objectives, the two societies agreed to mutually support and collaborate on jointly organizing conferences, symposia, training seminars, and other relevant events as needed.
+          </p>
+          <p>
+            Furthermore, both sides reached an understanding to cooperate effectively across several key areas, including the exchange of up-to-date information on bilateral and international cooperation within the applicable legal framework.
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <!-- SECTION 1: ABOUT US & HISTORY -->
+    <section id="about">
+      <div class="section-head">
+        <div class="section-head-title-group">
+          <span class="kicker">HISTORY, MISSION & STRUCTURE</span>
+          <h2>About Us & Historical Timeline</h2>
+        </div>
+        <div class="section-head-meta">
+          <span>Public-serving NGO under the Law on Non-Governmental Organizations</span>
+        </div>
+      </div>
+
+      <div class="split-layout-main-side">
+        <!-- Main Column -->
+        <div>
+          <div class="leaf-panel">
+            <h3 class="leaf-panel-inner-title">Core Purpose and Operational Areas of the Society</h3>
+            <p>
+              <strong>The Mongolian Hydrometeorological Society (MonMetSoc)</strong> is a public-serving non-governmental organization dedicated to helping organizations of all ownership types and citizens meet their ongoing needs through advisory services grounded in hydrometeorological and environmental monitoring science, technology, and research data.
+            </p>
+            <p>
+              Starting in August 2002, D. Tseesodroltsoo, D. Tuvdendorj, R. Oyun, Ts. Adyasüren, and B. Myagmarjav initiated and drafted the society's charter. On September 19, 2002, 17 founding scientists and researchers held the inaugural assembly, approving the charter and officially establishing the society.
+            </p>
+
+            <div style="margin-top: var(--space-lg); padding-top: var(--space-md); border-top: var(--hairline);">
+              <h4 style="font-size: 1.05rem; font-weight:700; color:var(--primary); margin-bottom:var(--space-sm);">
+                5 Core Areas of Activity (Charter Article 2.2):
+              </h4>
+              <ul style="padding-left: 1.25rem; font-size: 0.92rem; display: flex; flex-direction: column; gap: 8px;">
+                <li><strong>1. Enhancing Information Utility:</strong> Refining methods to deliver timely weather, water, and environmental data services to businesses, herders, and citizens.</li>
+                <li><strong>2. Commissioned Research & Analysis:</strong> Conducting specialized monitoring on microclimates, soil moisture, flood hazards, and pasture ecology upon institutional or public request.</li>
+                <li><strong>3. Disseminating Scientific Works:</strong> Promoting researchers' publications and scientific achievements domestically and internationally, and introducing them into industry practice.</li>
+                <li><strong>4. Generational Continuity & Professional Growth:</strong> Strengthening ties between senior and younger generations, training young specialists, and protecting their collective interests.</li>
+                <li><strong>5. Multilateral Cooperation:</strong> Partnering with governmental and international bodies to implement strategic projects on climate change, desertification, and adaptation.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Founding Leaders & Historical Figures -->
+          <div class="leaf-panel">
+            <span class="kicker">FOUNDING LEADERS & HONORARY FIGURES</span>
+            <h3 class="leaf-panel-inner-title">Founders & Pioneers of the Society</h3>
+            <p style="font-size: 0.88rem; color: var(--on-surface-variant);">
+              Distinguished scientists and statesmen who initiated and laid the foundation of the Mongolian Hydrometeorological Society in 2002:
+            </p>
+
+            <div class="founders-grid">
+              <!-- Prof. Ts. Adyasuren -->
+              <article class="founder-profile-card">
+                <div class="founder-photo-box">
+                  <img src="Adja.png" alt="Doctor (Ph.D), Professor Ts. Adyasuren">
+                </div>
+                <div class="founder-bio-content">
+                  <h4>Doctor (Ph.D), Professor Ts. Adyasüren</h4>
+                  <span class="founder-role-tag">Founder of the Mongolian Hydrometeorological Society, First President, Merited Environmentalist</span>
+                  <p>
+                    From 1996 to 2000, he served as a Member of the Government of Mongolia, Minister of Nature and the Environment, and Advisor to the Minister. Since 1999, he has served as Director of the National Ozone Office under the Ministry of Environment, and since 2000, as the Founder and Rector of the “Eco-Asia” Institute of Environment and Management.
+                  </p>
+                  <p>
+                    From 1990 to 1992, he was elected and served as a Deputy of the People’s Great Khural of the Mongolian People’s Republic (MPR) and Vice Chairman of the People’s Great Khural.
+                  </p>
+                </div>
+              </article>
+
+              <!-- Dr. D. Tuvdendorj -->
+              <article class="founder-profile-card">
+                <div class="founder-photo-box">
+                  <img src="Tuv.png" alt="Doctor (Ph.D), D. Tuvdendorj">
+                </div>
+                <div class="founder-bio-content">
+                  <h4>Doctor (Ph.D), D. Tuvdendorj</h4>
+                  <span class="founder-role-tag">Founder of the Mongolian Hydrometeorological Society, First Vice President, Merited Environmentalist</span>
+                  <p>
+                    From 1962 to 1981, he served as Head of the Hydrometeorological Service Administration under the Council of Ministers of the MPR; from 1981 to 1985, as Ambassador Extraordinary and Plenipotentiary of the MPR to Algeria; from 1985 to 1987, as Referent at the Administrative Office of the Council of Ministers of the MPR; and from 2002, as Vice President of the Mongolian Hydrometeorological Society.
+                  </p>
+                  <p>
+                    From 1970 to 1975, he served as Vice President and Acting President of the World Meteorological Organization (WMO) Regional Association II (Asia), as well as a Member of the WMO Executive Council.
+                  </p>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Historic Milestones Interactive Flow -->
+          <div class="leaf-panel">
+            <h3 class="leaf-panel-inner-title">Chronology & Key Milestones (2002–2026)</h3>
+            <p style="font-size: 0.88rem; color: var(--on-surface-variant);">
+              A chronological overview based on the Society's archival documents and historical records:
+            </p>
+
+            <div class="timeline-container">
+              <div class="timeline-entry">
+                <div class="timeline-date-col">2002.08.03–10</div>
+                <div class="timeline-card">
+                  <div class="timeline-title">Drafting of the Society Charter</div>
+                  <p style="font-size:0.86rem; margin-bottom:0;">
+                    D. Tseesodroltsoo drafted the society's charter and consulted with D. Tuvdendorj, R. Oyun, Ts. Adyasüren, and B. Myagmarjav to convene the founding members.
+                  </p>
+                </div>
+              </div>
+
+              <div class="timeline-entry">
+                <div class="timeline-date-col">2002.09.19</div>
+                <div class="timeline-card">
+                  <div class="timeline-title">Inaugural Founders' Assembly & Board of Directors</div>
+                  <p style="font-size:0.86rem;">
+                    At an assembly attended by 17 scientists, a 9-article charter was adopted, and Ts. Adyasüren was elected as the first President by secret ballot with 62.5% of the votes.
+                  </p>
+                  <div class="timeline-attendees">
+                    <strong>Founding Members:</strong> N. Luvsanbyambaa, D. Tseesodroltsoo, L. Natsagdorj, Sh. Sanjperlee, D. Tuvdendorj, E. Naidan, D. Chogsom, Ch. Puntsagdorj, L. Jambajamts, Ts. Sürenjav, D. Davaadorj, D. Chuluunbat, D. Khorjav, B. Myagmarjav, Z. Batjargal, Ts. Adyasüren, R. Oyun.
+                  </div>
+                </div>
+              </div>
+
+              <div class="timeline-entry">
+                <div class="timeline-date-col">2002.12.12</div>
+                <div class="timeline-card">
+                  <div class="timeline-title">State Registration Certificate №2801 & 30 Years in Antarctica</div>
+                  <p style="font-size:0.86rem; margin-bottom:0;">
+                    Received the official registration certificate from the Ministry of Justice and Home Affairs. On the same day, commemorated the 30th anniversary of the first Mongolian setting foot in Antarctica and published the books <em>"Notes from the Icy Continent"</em> and <em>"Our Tserendeleg"</em>.
+                  </p>
+                </div>
+              </div>
+
+              <div class="timeline-entry">
+                <div class="timeline-date-col">2003.10.01</div>
+                <div class="timeline-card">
+                  <div class="timeline-title">“Erdene Shugui” Project (Erdenedalai, Dundgovi)</div>
+                  <p style="font-size:0.86rem; margin-bottom:0;">
+                    Under the UN Global Environment Facility Small Grants Programme, planted over 2,900 willows across a 2-hectare plot to combat Gobi-steppe desertification, complete with a deep well and integrated irrigation system.
+                  </p>
+                </div>
+              </div>
+
+              <div class="timeline-entry">
+                <div class="timeline-date-col">2003.11.18</div>
+                <div class="timeline-card">
+                  <div class="timeline-title">Official Society Emblem Approved</div>
+                  <p style="font-size:0.86rem; margin-bottom:0;">
+                    From competition entries, artist Sh. Choijil's "Three-Eyed Chandmani Jewel" design was selected and approved as the official emblem of the society.
+                  </p>
+                </div>
+              </div>
+
+              <div class="timeline-entry">
+                <div class="timeline-date-col">Spring 2004</div>
+                <div class="timeline-card">
+                  <div class="timeline-title">Flood Calculations for 22 UBTZ Railway Structures</div>
+                  <p style="font-size:0.86rem; margin-bottom:0;">
+                    Successfully introduced an innovative hydrological calculation methodology and early warning forecasts for spring snowmelt floods along the Ulaanbaatar–Darkhan and Salkhit–Erdenet railway lines.
+                  </p>
+                </div>
+              </div>
+
+              <div class="timeline-entry">
+                <div class="timeline-date-col">2015–2026</div>
+                <div class="timeline-card">
+                  <div class="timeline-title">UNDP ADAPT, NAP, JICA & International Projects</div>
+                  <p style="font-size:0.86rem; margin-bottom:0;">
+                    Continuously serving as national consultants on Mongolia's National Adaptation Plan (NAP006), rural herder risk management (ADAPT), and Ulaanbaatar air quality management initiatives.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar Column -->
+        <aside>
+          <!-- Official Registration Document Card -->
+          <div class="cert-official-card" style="margin-bottom: var(--space-xl);">
+            <div class="cert-seal-stamp">
+              <span>MOJHA</span>
+              <span>REGISTERED</span>
+              <span>2002</span>
+            </div>
+            <div class="cert-header">
+              <span class="kicker">OFFICIAL DOCUMENT</span>
+              <div class="cert-title">State Registration Certificate</div>
+              <div class="cert-sub">Ministry of Justice and Home Affairs of Mongolia</div>
+            </div>
+
+            <div class="cert-meta-grid">
+              <div>
+                <div class="cert-field-name">Certificate Number</div>
+                <div class="cert-field-val tabular-nums">№ 2801</div>
+              </div>
+              <div>
+                <div class="cert-field-name">Registration ID</div>
+                <div class="cert-field-val tabular-nums">1025074</div>
+              </div>
+              <div>
+                <div class="cert-field-name">Ministerial Order</div>
+                <div class="cert-field-val">Order No. 287 (2002)</div>
+              </div>
+              <div>
+                <div class="cert-field-name">Registration Date</div>
+                <div class="cert-field-val tabular-nums">2002.12.12</div>
+              </div>
+            </div>
+
+            <p style="font-size:0.8rem; color:var(--on-surface-variant); border-top:var(--hairline); padding-top:var(--space-sm);">
+              <strong>Legal Status:</strong> An independent, non-profit, public-serving legal entity registered under Article 10 of the Law on Non-Governmental Organizations.
+            </p>
+          </div>
+
+          <!-- Leadership & Founders Box -->
+          <div class="leaf-panel" style="padding: var(--space-lg);">
+            <span class="kicker">GOVERNANCE & ORGANIZATION</span>
+            <h4 style="font-size: 1.15rem; color:var(--primary); margin-bottom:var(--space-sm);">Board of Directors Structure</h4>
+            <p style="font-size: 0.84rem; color:var(--on-surface-variant);">
+              The highest governing body of the Society is the 7-member Board of Directors, overseen by a 3-member Supervisory Council.
+            </p>
+
+            <div style="font-size: 0.82rem; margin-top:var(--space-sm); display:flex; flex-direction:column; gap:8px;">
+              <div style="background:#faf8f2; padding:8px; border-left:3px solid var(--outline);">
+                <strong>President:</strong> Prof. Ts. Adyasüren (Founding & Honorary President)
+              </div>
+              <div style="background:#faf8f2; padding:8px; border-left:3px solid var(--outline);">
+                <strong>Vice President:</strong> D. Tuvdendorj (Merited Environmentalist)
+              </div>
+              <div style="background:#faf8f2; padding:8px; border-left:3px solid var(--outline);">
+                <strong>Executive Leadership:</strong> D. Tseesodroltsoo (Founder & Chairman)
+              </div>
+              <div style="background:#faf8f2; padding:8px; border-left:3px solid var(--outline);">
+                <strong>Board Members:</strong> R. Oyun, L. Natsagdorj, G. Davaa, Ch. Puntsagdorj, A. Namkhai, G. Bayasgalan
+              </div>
+              <div style="background:#faf8f2; padding:8px; border-left:3px solid var(--secondary);">
+                <strong>Supervisory Council:</strong> 3 members conducting ongoing oversight of finances and charter compliance.
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 2: EMBLEM & DEEP SYMBOLISM (THREE-EYED CHANDMANI JEWEL) -->
+    <section id="emblem" style="margin-top: var(--space-2xl);">
+      <div class="section-head">
+        <div class="section-head-title-group">
+          <span class="kicker">IN-DEPTH SYMBOLISM</span>
+          <h2>Symbolism & Scientific Meaning of the Three-Eyed Chandmani Jewel</h2>
+        </div>
+        <div class="section-head-meta">
+          <span>Sh. Choijil (International Award-Winning Artist, 2003)</span>
+        </div>
+      </div>
+
+      <div class="symbol-explorer">
+        <div class="symbol-layout">
+          <!-- Emblem Image -->
+          <div class="symbol-svg-interactive">
+            <img src="logo.png" alt="Chandmani Symbol">
+            <span style="font-size:0.75rem; color:var(--tertiary); margin-top:8px; font-weight:600;">
+              Select a button on the right to view details
+            </span>
+          </div>
+
+          <!-- Interactive Information Description -->
+          <div>
+            <div class="symbol-buttons-bar">
+              <button class="symbol-btn active" id="btn-sym-air" onclick="selectSymbolPart('air')">1. Atmosphere (Top Eye)</button>
+              <button class="symbol-btn" id="btn-sym-water" onclick="selectSymbolPart('water')">2. Hydrosphere (Left Eye)</button>
+              <button class="symbol-btn" id="btn-sym-land" onclick="selectSymbolPart('land')">3. Biosphere & Land (Right Eye)</button>
+              <button class="symbol-btn" id="btn-sym-wisdom" onclick="selectSymbolPart('wisdom')">4. Intellect & 3 Dimensions</button>
+              <button class="symbol-btn" id="btn-sym-base" onclick="selectSymbolPart('base')">5. White Base</button>
+              <button class="symbol-btn" id="btn-sym-compass" onclick="selectSymbolPart('compass')">6. 4 Directions, 8 Points</button>
+              <button class="symbol-btn" id="btn-sym-ring" onclick="selectSymbolPart('ring')">7. Blue Circular Ring</button>
+            </div>
+
+            <div class="symbol-detail-card" id="symbol-detail-display">
+              <h3 id="symbol-card-title">
+                <i data-lucide="cloud-sun" style="width:20px;height:20px;stroke:#0096c7;"></i>
+                <span>Atmosphere and Meteorological Science</span>
+              </h3>
+              <p id="symbol-card-desc">
+                The upward-reaching flame/eye at the apex of the three-eyed Chandmani jewel represents aerospace and atmospheric research—examining the atmosphere enveloping our Earth, weather patterns, winds, storms, precipitation, and climate variability as a whole.
+              </p>
+              <div class="author-note" id="symbol-card-footnote">
+                Designer's Note: "When the Buddha attained enlightenment, the third eye was bestowed from the heavens... These three eyes express the concepts of air, water, and earth."
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: STRATEGIC PROJECTS & RESEARCH REPOSITORY -->
+    <section id="projects" style="margin-top: var(--space-2xl);">
+      <div class="section-head">
+        <div class="section-head-title-group">
+          <span class="kicker">RESEARCH, ANALYSIS & MULTILATERAL COOPERATION</span>
+          <h2>Projects & Research Repository</h2>
+        </div>
+        <div class="section-head-meta">
+          <span>Partnerships with UNDP, JICA, MET, UBTZ & Sector Institutions</span>
+        </div>
+      </div>
+
+      <!-- Controls: Category Filters & Search -->
+      <div class="project-controls-bar">
+        <div class="filter-btn-group" role="tablist" aria-label="Project Category Filters">
+          <button class="filter-chip active" onclick="filterProjects('all')">All Projects (<span id="count-all">9</span>)</button>
+          <button class="filter-chip" onclick="filterProjects('climate')">Climate Change & Adaptation</button>
+          <button class="filter-chip" onclick="filterProjects('water')">Water Resources & Spring Floods</button>
+          <button class="filter-chip" onclick="filterProjects('air')">Air Quality & Monitoring</button>
+          <button class="filter-chip" onclick="filterProjects('desert')">Desertification & Rural Communities</button>
+        </div>
+
+        <input type="text" id="project-search" class="search-input-box" placeholder="Search by project title..." oninput="searchProjects(this.value)">
+      </div>
+
+      <!-- Projects Grid -->
+      <div class="projects-grid" id="projects-container">
+        <!-- Rendered dynamically by script for rich interactivity -->
+      </div>
+    </section>
+
+    <!-- SECTION 4: INTERACTIVE FOCUSED SIMULATOR TOOL -->
+    <section id="calculator" style="margin-top: var(--space-2xl);">
+      <div class="section-head">
+        <div class="section-head-title-group">
+          <span class="kicker">INTERACTIVE CALCULATION TOOL</span>
+          <h2>Spring Snowmelt Flood Risk Simulator</h2>
+        </div>
+        <div class="section-head-meta">
+          <span>Based on methodology developed for 22 UBTZ railway structures</span>
+        </div>
+      </div>
+
+      <div class="calculator-panel">
+        <div class="calculator-header">
+          <h3 style="font-size:1.2rem; color:var(--primary); font-weight:700; margin-bottom:4px;">
+            Hydraulic Culvert Load Calculator
+          </h3>
+          <p style="font-size:0.86rem; color:var(--on-surface-variant); margin-bottom:0;">
+            A predictive modeling tool to estimate peak spring snowmelt runoff and risk classification based on culvert discharge capacity, snowpack depth, and spring warming rates along the Ulaanbaatar–Darkhan and Salkhit–Erdenet railway and highway corridors.
+          </p>
+        </div>
+
+        <div class="calculator-layout">
+          <!-- Inputs Column -->
+          <div>
+            <div class="control-group">
+              <label for="calc-snow-depth">
+                <span>Average Snowpack Depth:</span>
+                <span id="disp-snow-depth" class="control-val-display tabular-nums">18 cm</span>
+              </label>
+              <input type="range" id="calc-snow-depth" class="slider-charter" min="2" max="60" value="18" step="1" oninput="updateFloodModel()">
+            </div>
+
+            <div class="control-group">
+              <label for="calc-temp-rate">
+                <span>Spring Warming Rate (Daily Average Increase):</span>
+                <span id="disp-temp-rate" class="control-val-display tabular-nums">+4.5 °C / day</span>
+              </label>
+              <input type="range" id="calc-temp-rate" class="slider-charter" min="0.5" max="10.0" value="4.5" step="0.5" oninput="updateFloodModel()">
+            </div>
+
+            <div class="control-group">
+              <label for="calc-soil-frost">
+                <span>Soil Frost Depth & Moisture:</span>
+                <span id="disp-soil-frost" class="control-val-display">High Frost (Low Infiltration)</span>
+              </label>
+              <select id="calc-soil-frost" class="charter-select" style="width:100%;" onchange="updateFloodModel()">
+                <option value="1.3">Deep Frost / Iced (15% Infiltration - Very High Runoff)</option>
+                <option value="1.0" selected>Moderate Frost (35% Infiltration - Medium Runoff)</option>
+                <option value="0.7">Light Frost / Sandy Soil (60% Infiltration - Low Runoff)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label for="calc-culvert-cap">
+                <span>Culvert Discharge Capacity:</span>
+                <span id="disp-culvert-cap" class="control-val-display tabular-nums">12.0 m³/sec</span>
+              </label>
+              <input type="range" id="calc-culvert-cap" class="slider-charter" min="3.0" max="30.0" value="12.0" step="0.5" oninput="updateFloodModel()">
+            </div>
+          </div>
+
+          <!-- Outputs Column -->
+          <div class="calc-output-card">
+            <div>
+              <span class="kicker">CALCULATED FORECAST RESULT</span>
+              <h4 style="font-size:1.1rem; color:var(--primary); font-weight:700;">Peak Spring Snowmelt Runoff</h4>
+            </div>
+
+            <div class="calc-score-display">
+              <div id="calc-peak-flow" class="calc-large-number tabular-nums">9.8 m³/s</div>
+              <div style="font-size:0.85rem; color:var(--on-surface-variant); margin-bottom:var(--space-sm);">
+                Culvert Capacity Utilization: <strong id="calc-fill-pct" class="tabular-nums" style="color:var(--primary);">81.7%</strong>
+              </div>
+              <div id="calc-risk-badge" class="risk-badge risk-medium">ADVISORY LEVEL</div>
+            </div>
+
+            <div id="calc-recommendation" style="font-size:0.82rem; color:var(--on-surface); background:#ffffff; border:1px solid var(--outline-variant); padding:var(--space-sm); border-radius:var(--rounded);">
+              Snowmelt runoff exceeds 80% of culvert capacity; it is recommended to deploy a monitoring team to immediately clear ice and sediment from railway embankments and culvert inlets.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: CHARTER & BYLAWS (9 ARTICLES) -->
+    <section id="charter-bylaws" style="margin-top: var(--space-2xl);">
+      <div class="section-head">
+        <div class="section-head-title-group">
+          <span class="kicker">LEGAL DOCUMENTATION</span>
+          <h2>Charter of the Mongolian Hydrometeorological Society (9 Articles)</h2>
+        </div>
+        <div class="section-head-meta">
+          <span>Adopted at the Founding Assembly on September 19, 2002</span>
+        </div>
+      </div>
+
+      <div class="bylaws-accordion" id="bylaws-container">
+        <!-- Bylaw Item 1 -->
+        <div class="bylaw-item open">
+          <button class="bylaw-toggle" onclick="toggleBylaw(this)">
+            <span>Article One: General Provisions (Articles 1.1 – 1.9)</span>
+            <i data-lucide="chevron-down"></i>
+          </button>
+          <div class="bylaw-content">
+            <p><strong>1.1.</strong> The "Mongolian Hydrometeorological Society" NGO is a public-serving, non-profit, non-governmental organization operating in accordance with the Law on Non-Governmental Organizations and this Charter.</p>
+            <p><strong>1.2. Official Name:</strong> "Монголын ус цаг уурын нийгэмлэг" (abbreviated as МУЦН). English Name: Mongolian Hydrometeorological Society (MonMetSoc).</p>
+            <p><strong>1.3. Legal Address:</strong> Ulaanbaatar 210646, Khudaldaanii Street-5, Building of the National Agency for Meteorology and Environmental Monitoring, Room No. 218. Tel: (+976) 11-312458.</p>
+            <p><strong>1.8–1.9.</strong> The activities and financial reports of MonMetSoc shall be transparent and open to the public, and reported within statutory deadlines.</p>
+          </div>
+        </div>
+
+        <!-- Bylaw Item 2 -->
+        <div class="bylaw-item">
+          <button class="bylaw-toggle" onclick="toggleBylaw(this)">
+            <span>Article Two: Purpose and Activities of the Society (Articles 2.1 – 2.2)</span>
+            <i data-lucide="chevron-down"></i>
+          </button>
+          <div class="bylaw-content">
+            <p><strong>2.1.1. Purpose:</strong> The Society aims to assist organizations of all ownership forms and citizens in making hydrometeorological and environmental monitoring science, technology, and related information a continuous resource.</p>
+            <p><strong>2.2. Core Operational Areas:</strong> Enhancing the utility of information; conducting detailed research upon request; promoting scientists' works domestically and abroad; ensuring continuity between senior and younger generations; and implementing specific research projects commissioned by government and international bodies.</p>
+          </div>
+        </div>
+
+        <!-- Bylaw Item 3 -->
+        <div class="bylaw-item">
+          <button class="bylaw-toggle" onclick="toggleBylaw(this)">
+            <span>Article Three: Structure, Governance, and Oversight System (Articles 3.1 – 3.2)</span>
+            <i data-lucide="chevron-down"></i>
+          </button>
+          <div class="bylaw-content">
+            <p><strong>3.1.2.</strong> The supreme governing body of the Society shall be a 7-member Board of Directors.</p>
+            <p><strong>3.1.3–3.1.4.</strong> The President of the Society shall be elected at a meeting of the Board of Directors. A member of the Board of Directors may serve as President of the Society.</p>
+            <p><strong>3.2. Supervisory Council:</strong> The Society's Supervisory Council shall consist of 3 members and shall regularly oversee member complaints and financial expenditures.</p>
+          </div>
+        </div>
+
+        <!-- Bylaw Item 4 -->
+        <div class="bylaw-item">
+          <button class="bylaw-toggle" onclick="toggleBylaw(this)">
+            <span>Articles Four & Five: Powers of the Board of Directors and President</span>
+            <i data-lucide="chevron-down"></i>
+          </button>
+          <div class="bylaw-content">
+            <p><strong>Powers of the Board of Directors:</strong> Amending the Charter, approving budgets and work plans, appointing/dismissing the Executive Director, setting membership fee rates, and conferring Honorary Membership.</p>
+            <p><strong>Powers of the President:</strong> Representing the Society domestically and internationally, chairing Board of Directors meetings, providing unified strategic leadership, and concluding contracts with the Executive Director.</p>
+          </div>
+        </div>
+
+        <!-- Bylaw Item 5 -->
+        <div class="bylaw-item">
+          <button class="bylaw-toggle" onclick="toggleBylaw(this)">
+            <span>Articles Six & Seven: Executive Management & Financing</span>
+            <i data-lucide="chevron-down"></i>
+          </button>
+          <div class="bylaw-content">
+            <p><strong>Powers of the Executive Director:</strong> Organizing day-to-day operations, managing assets within granted authority, expanding the network of members and supporters, and strengthening financial stability.</p>
+            <p><strong>Financing (Article 7):</strong> Membership dues, donations and support from citizens and enterprises, revenues from charter-compliant research contracts, and funding from international and state projects and programs.</p>
+          </div>
+        </div>
+
+        <!-- Bylaw Item 6 -->
+        <div class="bylaw-item">
+          <button class="bylaw-toggle" onclick="toggleBylaw(this)">
+            <span>Article Eight: Miscellaneous (Honorary Members, Awards, Publications)</span>
+            <i data-lucide="chevron-down"></i>
+          </button>
+          <div class="bylaw-content">
+            <p><strong>8.1. Honorary Member:</strong> By decision of the Board of Directors, Mongolian or foreign citizens who have made substantial contributions or authored significant works in Mongolian hydrometeorology and environmental monitoring may be conferred Honorary Membership.</p>
+            <p><strong>8.2–8.3.</strong> The Society shall maintain its own newsletter, scientific publication series, and official awards such as "Best Researcher of the Year" and "Person of the Year."</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: MEMBERSHIP APPLICATION PORTAL -->
+    <section id="membership" class="membership-section">
+      <div class="section-head" style="margin-bottom: var(--space-lg); border-top:none; padding-top:0;">
+        <div class="section-head-title-group">
+          <span class="kicker">UNION OF SCIENTISTS & SPECIALISTS</span>
+          <h2>Membership Registration & Application</h2>
+        </div>
+        <div class="section-head-meta">
+          <span>Digital Registration System (State Persistence Enabled)</span>
+        </div>
+      </div>
+
+      <div class="membership-grid">
+        <!-- Membership Categories / Left -->
+        <div>
+          <h4 style="font-size:1.1rem; color:var(--primary); font-weight:700;">Select Membership Category</h4>
+          <p style="font-size:0.84rem; color:var(--on-surface-variant);">
+            Please select the category that best matches your profession and experience and submit your application. Our Board of Directors will review and confirm your membership.
+          </p>
+
+          <div class="tier-list">
+            <div class="tier-card selected" id="tier-regular" onclick="selectTier('Regular Member (Professional Meteorologist / Hydrologist)')">
+              <div class="tier-title-row">
+                <span class="tier-title">Regular Member</span>
+                <span class="tier-fee">Annual Fee: 25,000₮</span>
+              </div>
+              <div class="tier-desc">
+                Researchers, engineers, university lecturers, and analysts specializing in hydrometeorology and environmental monitoring.
+              </div>
+            </div>
+
+            <div class="tier-card" id="tier-young" onclick="selectTier('Young Researcher / Student Member')">
+              <div class="tier-title-row">
+                <span class="tier-title">Young Researcher / Student</span>
+                <span class="tier-fee">Annual Fee: 10,000₮</span>
+              </div>
+              <div class="tier-desc">
+                Undergraduate, master's, and doctoral students, as well as early-career specialists with up to 5 years of experience in the field.
+              </div>
+            </div>
+
+            <div class="tier-card" id="tier-corp" onclick="selectTier('Institutional / Corporate Member')">
+              <div class="tier-title-row">
+                <span class="tier-title">Institutional Member</span>
+                <span class="tier-fee">By Contractual Terms</span>
+              </div>
+              <div class="tier-desc">
+                Enterprises utilizing hydrometeorological data, project implementation units, and companies in agriculture, mining, and construction.
+              </div>
+            </div>
+
+            <div class="tier-card" id="tier-honor" onclick="selectTier('Honorary Member (Senior & Merited Specialist)')">
+              <div class="tier-title-row">
+                <span class="tier-title">Honorary Member</span>
+                <span class="tier-fee">Exempt from Dues</span>
+              </div>
+              <div class="tier-desc">
+                Senior scientists with decades of distinguished service in the field, public figures, and international partner scientists.
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Virtual Membership Card Preview -->
+          <div class="member-preview-card" aria-label="Virtual Membership ID Card Preview">
+            <div class="card-head-row">
+              <span class="card-society-name">Mongolian Hydrometeorological Society</span>
+              <span class="card-member-id" id="card-id-disp">№ MMS-2026-089</span>
+            </div>
+            <div class="card-member-name" id="card-name-disp">Your Name Appears Here</div>
+            <div class="card-member-role" id="card-role-disp">Regular Member | Meteorology & Environmental Researcher</div>
+            <div class="card-footer-row">
+              <span id="card-org-disp">Organization: Research Institution</span>
+              <span>monmetsociety.org</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Form / Right -->
+        <div>
+          <form id="membership-form" onsubmit="handleMembershipSubmit(event)">
+            <input type="hidden" id="form-tier-val" value="Regular Member (Professional Meteorologist / Hydrologist)">
+
+            <div class="form-grid">
+              <div class="charter-form-group">
+                <label for="m-lastname">Last Name (Surname)</label>
+                <input type="text" id="m-lastname" class="charter-input" placeholder="e.g., John" required oninput="updateLiveCard()">
+              </div>
+
+              <div class="charter-form-group">
+                <label for="m-firstname">First Name</label>
+                <input type="text" id="m-firstname" class="charter-input" placeholder="e.g., John" required oninput="updateLiveCard()">
+              </div>
+
+              <div class="charter-form-group">
+                <label for="m-reg">National ID / Registration Number</label>
+                <input type="text" id="m-reg" class="charter-input" placeholder="e.g., 123456789" required>
+              </div>
+
+              <div class="charter-form-group">
+                <label for="m-phone">Contact Phone</label>
+                <input type="tel" id="m-phone" class="charter-input" placeholder="e.g., 976-00112233" required>
+              </div>
+
+              <div class="charter-form-group form-field-full">
+                <label for="m-email">Email Address</label>
+                <input type="email" id="m-email" class="charter-input" placeholder="e.g., name@example.mn" required>
+              </div>
+
+              <div class="charter-form-group form-field-full">
+                <label for="m-workplace">Current Organization & Position</label>
+                <input type="text" id="m-workplace" class="charter-input" placeholder="e.g., NAMEM, Project Consulting Engineer" required oninput="updateLiveCard()">
+              </div>
+
+              <div class="charter-form-group form-field-full">
+                <label for="m-field">Primary Area of Research Interest</label>
+                <select id="m-field" class="charter-select" onchange="updateLiveCard()">
+                  <option value="Meteorology & Numerical Modeling">Meteorology & Numerical Weather Prediction / Modeling</option>
+                  <option value="Hydrology & Flood Risk">Hydrology, Surface/Groundwater & Spring Snowmelt Floods</option>
+                  <option value="Climate Change & Adaptation">Climate Change & Risk Adaptation</option>
+                  <option value="Air Quality Monitoring">Air Quality, Particulate Matter & Pollution Research</option>
+                  <option value="Agrometeorology & Pastures">Agrometeorology, Soil Moisture & Drought/Dzud Risk</option>
+                  <option value="Satellite & Remote Sensing">Satellite & Remote Sensing / GIS (RS/GIS)</option>
+                </select>
+              </div>
+
+              <div class="charter-form-group form-field-full">
+                <label for="m-bio">Brief Professional Bio & Purpose for Joining</label>
+                <textarea id="m-bio" class="charter-textarea" placeholder="Your education, work experience in the sector, and how you plan to contribute to the Society..."></textarea>
+              </div>
+            </div>
+
+            <div class="form-submit-row">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <button type="submit" class="btn-primary-charter" id="submit-btn">
+                  <i data-lucide="send" style="width:16px;height:16px;"></i>
+                  <span>Submit Application</span>
+                </button>
+                <button type="button" class="btn-secondary-charter" style="color:var(--primary); border-color:var(--outline-variant);" onclick="saveApplicationDraft()">
+                  <i data-lucide="save" style="width:14px;height:14px;"></i>
+                  <span>Save Draft</span>
+                </button>
+              </div>
+
+              <span id="form-feedback" class="status-msg-box"></span>
+            </div>
+          </form>
+
+          <!-- History of Saved Application State -->
+          <div id="saved-state-banner" style="display:none; margin-top:var(--space-md); padding:var(--space-md); background:#faf8f2; border:1px solid var(--outline-variant); border-radius:var(--rounded); font-size:0.82rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <strong style="color:var(--primary);">Saved Application Status:</strong>
+                <span id="saved-summary-text" style="color:var(--on-surface-variant); margin-left:6px;"></span>
+              </div>
+              <button onclick="clearSavedDraft()" style="background:none; border:none; color:var(--error); cursor:pointer; font-size:0.75rem; text-decoration:underline;">
+                Clear
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: CONTACT & OFFICIAL ADDRESS -->
+    <section id="contact" style="margin-top: var(--space-2xl);">
+      <div class="section-head">
+        <div class="section-head-title-group">
+          <span class="kicker">OFFICIAL PERMANENT LOCATION</span>
+          <h2>Contact Us & Cooperation</h2>
+        </div>
+        <div class="section-head-meta">
+          <span>NAMEM Headquarters, Room 218</span>
+        </div>
+      </div>
+
+      <div class="contact-grid">
+        <!-- Contact Information List -->
+        <div>
+          <p style="font-size:0.92rem; color:var(--on-surface-variant); margin-bottom:var(--space-lg);">
+            Please send us your inquiries, feedback, or proposals for scientific collaboration, advisory services, and research projects.
+          </p>
+
+          <ul class="contact-info-list">
+            <li class="contact-info-item">
+              <div class="contact-icon-bubble">
+                <i data-lucide="map-pin"></i>
+              </div>
+              <div>
+                <div class="contact-label">Official Address</div>
+                <div class="contact-value">
+                  Address: Ulaanbaatar 14250, Mongolia
+                </div>
+              </div>
+            </li>
+
+            <li class="contact-info-item">
+              <div class="contact-icon-bubble">
+                <i data-lucide="phone"></i>
+              </div>
+              <div>
+                <div class="contact-label">Telephone</div>
+                <div class="contact-value tabular-nums">(+976) 99022641</div>
+              </div>
+            </li>
+
+            <li class="contact-info-item">
+              <div class="contact-icon-bubble">
+                <i data-lucide="mail"></i>
+              </div>
+              <div>
+                <div class="contact-label">Email</div>
+                <div class="contact-value">info@monmetsociety.org</div>
+              </div>
+            </li>
+
+            <li class="contact-info-item">
+              <div class="contact-icon-bubble">
+                <i data-lucide="globe"></i>
+              </div>
+              <div>
+                <div class="contact-label">Official Website</div>
+                <div class="contact-value">https://monmetsociety.org</div>
+              </div>
+            </li>
+
+            <li class="contact-info-item">
+              <div class="contact-icon-bubble">
+                <i data-lucide="file-badge"></i>
+              </div>
+              <div>
+                <div class="contact-label">Official State Registration</div>
+                <div class="contact-value tabular-nums">Certificate № 2801, Reg. ID: 1025074</div>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Quick Inquiry Message Box -->
+        <div class="leaf-panel" style="margin-bottom:0;">
+          <h4 style="font-size:1.15rem; color:var(--primary); font-weight:700; margin-bottom:var(--space-xs);">
+            Send an Inquiry or Proposal to the Society
+          </h4>
+          <p style="font-size:0.82rem; color:var(--on-surface-variant); margin-bottom:var(--space-md);">
+            Requests for project advisory services and partnership proposals will be received and routed to the relevant scientists and the Executive Secretary.
+          </p>
+
+          <form id="inquiry-form" onsubmit="handleInquirySubmit(event)">
+            <div class="charter-form-group" style="margin-bottom:var(--space-sm);">
+              <label for="inq-name">Your Name or Organization</label>
+              <input type="text" id="inq-name" class="charter-input" placeholder="Organization name or your full name" required>
+            </div>
+
+            <div class="charter-form-group" style="margin-bottom:var(--space-sm);">
+              <label for="inq-contact">Phone or Email Address</label>
+              <input type="text" id="inq-contact" class="charter-input" placeholder="Contact phone or email" required>
+            </div>
+
+            <div class="charter-form-group" style="margin-bottom:var(--space-sm);">
+              <label for="inq-topic">Inquiry Type</label>
+              <select id="inq-topic" class="charter-select">
+                <option value="research">Research & Advisory Services</option>
+                <option value="data">Climate & Hydrometeorological Data Inquiry</option>
+                <option value="membership">Membership, Dues & Cooperation</option>
+                <option value="other">Other Official Matters</option>
+              </select>
+            </div>
+
+            <div class="charter-form-group" style="margin-bottom:var(--space-md);">
+              <label for="inq-msg">Message / Proposal Details</label>
+              <textarea id="inq-msg" class="charter-textarea" placeholder="Your request or objective of cooperation..." required></textarea>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <button type="submit" class="btn-primary-charter">
+                <i data-lucide="send" style="width:14px;height:14px;"></i>
+                <span>Send Inquiry</span>
+              </button>
+              <span id="inquiry-feedback" class="status-msg-box"></span>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-brand">
+        <h3>MONGOLIAN HYDROMETEOROLOGICAL SOCIETY</h3>
+        <p>
+          A public-serving non-governmental organization dedicated to transforming advancements in Mongolian hydrometeorology and environmental monitoring science and technology into a social asset and a guarantee of sustainable development.
+        </p>
+        <div style="font-size:0.75rem; color:#8495b5; margin-top:var(--space-md);">
+          Registered under Order No. 287 (2002) of the Minister of Justice and Home Affairs. State Registration Number: 2801.
+        </div>
+      </div>
+
+      <div>
+        <h4 class="footer-col-title">Navigation</h4>
+        <ul class="footer-links">
+          <li><a href="#news">Latest News &amp; Events</a></li>
+          <li><a href="#about">About the Society &amp; History</a></li>
+          <li><a href="#emblem">Chandmani Symbolism</a></li>
+          <li><a href="#projects">Projects &amp; Research Repository</a></li>
+          <li><a href="#calculator">Spring Flood Calculator</a></li>
+          <li><a href="#charter-bylaws">9 Articles of the Charter</a></li>
+          <li><a href="#membership">Membership Registration</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="footer-col-title">Official Address</h4>
+        <div style="font-size:0.82rem; color:#9aa8c4; line-height:1.6;">
+          Ulaanbaatar 14250, Mongolia<br>
+          Tel: (+976) 99022641<br>
+          Web: https://monmetsociety.org
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom-bar">
+      <div>
+        © 2002–2026 Mongolian Hydrometeorological Society (MonMetSoc). All rights reserved.
+      </div>
+      <div>
+        Scientific Research • Public Service • Environmental Protection
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mandatory Gemini Notebook Shim Tag -->
+  <api-shim></api-shim>
+
+  <!-- Interactive JavaScript Application Logic -->
+  <script>
+    // ==========================================
+    // 1. DATA REPOSITORY: PROJECTS & RESEARCH
+    // ==========================================
+    const PROJECTS_DATABASE = [
+      {
+        id: `adapt-undp`,
+        category: `climate`,
+        title: `Improving Adaptive Capacity and Risk Management of Rural Communities in Mongolia (ADAPT)`,
+        partner: `UNDP, GCF`,
+        year: `2022–2025`,
+        desc: `Advisory services and assessment of climate resilience and adaptation measures for rural herders against natural disasters such as droughts and dzuds (c_PROF/2022/013).`,
+        metric1Label: `Coverage`,
+        metric1Val: `4 Rural Regions`,
+        metric2Label: `Deliverable`,
+        metric2Val: `Adaptation Action Plans`
+      },
+      {
+        id: `nap006-undp`,
+        category: `climate`,
+        title: `Building Capacity to Advance National Adaptation Plan Process in Mongolia (NAP006)`,
+        partner: `UNDP, GCF`,
+        year: `2021–2024`,
+        desc: `Consultancy services to streamline the National Adaptation Plan process and assess the capacities of sector scientists and policymakers.`,
+        metric1Label: `Project Code`,
+        metric1Val: `NAP006 National Project`,
+        metric2Label: `Output`,
+        metric2Val: `National Capacity Report`
+      },
+      {
+        id: `unep-clean-air`,
+        category: `air`,
+        title: `Air Quality Assessment for Health and Development Policies in Asia and the Pacific`,
+        partner: `UN Environment Programme (UNEP)`,
+        year: `2020–2023`,
+        desc: `International study under the Asia-Pacific Clean Air Partnership evaluating air pollution levels and public health risks in Mongolia.`,
+        metric1Label: `Partner`,
+        metric1Val: `UNEP Clean Air Partnership`,
+        metric2Label: `Analysis`,
+        metric2Val: `PM2.5 & Health Modeling`
+      },
+      {
+        id: `jica-air-quality`,
+        category: `air`,
+        title: `Capacity Development Project for Air Pollution Control in Ulaanbaatar City (Phase III)`,
+        partner: `JICA (Japan)`,
+        year: `2018–2022`,
+        desc: `Improving measurement accuracy at capital city monitoring stations, conducting emission source inventories, and training national specialists.`,
+        metric1Label: `Phase`,
+        metric1Val: `Phase III (JICA)`,
+        metric2Label: `Key Result`,
+        metric2Val: `Automated Monitoring Network`
+      },
+      {
+        id: `german-air-mgmt`,
+        category: `air`,
+        title: `Air Quality Assessment and Management Advisory Project in Mongolia`,
+        partner: `Government of Germany`,
+        year: `2017–2019`,
+        desc: `Comprehensive evaluation performed by the Society's scientists and consultants to strengthen air pollution source management and regulatory frameworks.`,
+        metric1Label: `Type`,
+        metric1Val: `Technical Advisory`,
+        metric2Label: `Implementer`,
+        metric2Val: `German-Mongolian Advisory Team`
+      },
+      {
+        id: `railway-spring-flood`,
+        category: `water`,
+        title: `Spring Snowmelt Flood Forecasting for 22 Hydraulic Structures Along the Northern Railway`,
+        partner: `UBTZ Track Service`,
+        year: `2004`,
+        desc: `Developed snow depth, snowmelt, and hydrological models along the Ulaanbaatar–Darkhan and Salkhit–Erdenet railway lines to provide spring flood forecasts.`,
+        metric1Label: `Structures Covered`,
+        metric1Val: `22 Culvert Points`,
+        metric2Label: `Impact`,
+        metric2Val: `0% Incident Rate`
+      },
+      {
+        id: `erdene-shugui-gef`,
+        category: `desert`,
+        title: `“Erdene Shugui” Desertification Control & Willow Plantation Project (Erdenedalai, Dundgovi)`,
+        partner: `UN GEF Small Grants Programme (GEF/SGP)`,
+        year: `2003–2005`,
+        desc: `Model desertification control project featuring a 2-hectare protective fence, over 2,900 Khalkhgol, Tuul, and Orkhon willow saplings, and a 200m deep well in the steppe zone.`,
+        metric1Label: `Area Size`,
+        metric1Val: `2.0 ha Protected Zone`,
+        metric2Label: `Trees Planted`,
+        metric2Val: `2,900+ Saplings`
+      },
+      {
+        id: `pasture-herders-jemr`,
+        category: `desert`,
+        title: `Impact of Climate Change on Herder Household Livelihoods & Drought/Dzud Research`,
+        partner: `Ministry of Finance, JEMR LLC`,
+        year: `2000–2003`,
+        desc: `Investigated drought, dzud, and ecosystem vulnerability across Zavkhan, Tuv, Dundgovi, Khentii, and Bulgan aimags, conducting economic loss assessments.`,
+        metric1Label: `Scope`,
+        metric1Val: `5 Aimags, 30+ Soums`,
+        metric2Label: `Study Type`,
+        metric2Val: `Household Livelihood Assessment`
+      },
+      {
+        id: `protected-areas-tech`,
+        category: `climate`,
+        title: `Remote-Controlled Monitoring Cameras & Solar Power Solutions for Protected Areas`,
+        partner: `Ministry of Environment and Tourism (Project/2024090402)`,
+        year: `2024–2025`,
+        desc: `Technical advisory services for automated systems continuously monitoring ecosystem conditions, wildlife migration, and microclimates in Strictly Protected Areas.`,
+        metric1Label: `Client`,
+        metric1Val: `MET Advisory Service`,
+        metric2Label: `Technology`,
+        metric2Val: `Solar Power & Remote Cameras`
+      }
+    ];
+
+    // ==========================================
+    // 2. EMBLEM SYMBOLISM DATA
+    // ==========================================
+    const SYMBOL_DATA = {
+      air: {
+        title: `Atmosphere and Meteorological Science (Top Eye)`,
+        icon: `cloud-sun`,
+        color: `#0096c7`,
+        desc: `The upward-reaching flame/eye at the apex of the three-eyed Chandmani jewel represents aerospace and atmospheric research—examining the atmosphere enveloping our Earth, weather patterns, winds, storms, precipitation, and climate variability as a whole.`,
+        note: `Designer's Note: "When the Buddha attained enlightenment, the third eye was bestowed from the heavens... These three eyes express the concepts of air, water, and earth."`
+      },
+      water: {
+        title: `Hydrosphere and Hydrological Science (Left Eye)`,
+        icon: `droplets`,
+        color: `#03045e`,
+        desc: `The deep blue eye on the left symbolizes hydrological science—studying the life-sustaining rivers, lakes, springs, glaciers, groundwater reserves, and the laws governing the global water cycle.`,
+        note: `Designer's Note: "Water is not only the source of life, but also the primary driver behind spring snowmelt floods, droughts, and aridification."`
+      },
+      land: {
+        title: `Biosphere, Soil, and Ecology (Right Eye)`,
+        icon: `sprout`,
+        color: `#0077b6`,
+        desc: `The azure-green eye on the right represents soil, vegetation cover, pastures, forest ecosystems, and maintaining ecological balance against desertification and land degradation. Viewed alternatively, the three eyes also resemble three leaves symbolizing nature's greenery.`,
+        note: `Designer's Note: "Viewed from another perspective, the three eyes take the shape of three leaves (representing ecology and the natural environment)."`
+      },
+      wisdom: {
+        title: `Human Intellect and the 3 Dimensions of Time (Central Core)`,
+        icon: `eye`,
+        color: `#14213d`,
+        desc: `The central pivot signifies the scientist's vision and intellectual capacity to perceive the PAST, PRESENT, and FUTURE with clarity. It embodies the philosophy that even in the modern era of computers and electronics, nature's state cannot be accurately determined without human insight.`,
+        note: `Designer's Note: "Even in today's electronic age, meteorological conditions cannot be accurately determined without the involvement of human vision and intellect."`
+      },
+      base: {
+        title: `The True Pure Path (White Background)`,
+        icon: `shield`,
+        color: `#785008`,
+        desc: `The pure white background upon which the three eyes rest symbolizes the Mongolian Hydrometeorological Society's commitment to conducting all its endeavors along a path of scientific ethics, integrity, and pure truth.`,
+        note: `Designer's Note: "This symbolizes the idea that the Society will carry out its activities along an honest, pure, and righteous path."`
+      },
+      compass: {
+        title: `Observation Network Across 4 Directions & 8 Points (Rays)`,
+        icon: `compass`,
+        color: `#b08d57`,
+        desc: `The eight golden rays around the outer perimeter represent the 24-hour continuous hydrometeorological measurements, observation posts, and monitoring technologies operating across all corners of Mongolia and the world.`,
+        note: `Designer's Note: "Expresses meteorological observation and analysis across the four cardinal directions and eight intercardinal points, symbolizing measurement and observation technology."`
+      },
+      ring: {
+        title: `The Earth and Atmospheric Halo (Blue Outer Ring)`,
+        icon: `globe`,
+        color: `#14213d`,
+        desc: `The deep navy circular ring bearing the Society's name in Mongolian and English represents our home planet Earth and the protective atmospheric envelope surrounding it.`,
+        note: `Designer's Note: "The circular blue ring simultaneously represents the atmosphere enveloping our Earth."`
+      }
+    };
+
+    // Global state object
+    let appState = {
+      activeCategory: 'all',
+      searchQuery: '',
+      floodInputs: {
+        snowDepth: 18,
+        tempRate: 4.5,
+        soilFrost: 1.0,
+        culvertCap: 12.0
+      },
+      savedApplication: null
+    };
+
+    // ==========================================
+    // 3. LIFECYCLE & APP PERSISTENCE
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', async function() {
+      // 1. Initialize Icons
+      if (window.lucide && window.lucide.createIcons) {
+        window.lucide.createIcons();
+      }
+
+      // 2. Render Projects
+      renderProjects();
+
+      // 3. Initialize Flood Model
+      updateFloodModel();
+
+      // 4. Restore Persisted State from Gemini Notebook Shim API
+      if (window.notebookAppApi && window.notebookAppApi.getAppState) {
+        try {
+          const loadedState = await window.notebookAppApi.getAppState();
+          if (loadedState) {
+            if (loadedState.savedApplication) {
+              appState.savedApplication = loadedState.savedApplication;
+              restoreFormFromState(loadedState.savedApplication);
+            }
+            if (loadedState.floodInputs) {
+              appState.floodInputs = loadedState.floodInputs;
+              restoreFloodModelInputs(loadedState.floodInputs);
+            }
+          }
+        } catch (err) {
+          console.warn('Could not restore state:', err);
+        }
+      }
+
+      // 5. Notify host system
+      if (window.notebookAppApi && window.notebookAppApi.notifyAppReady) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    });
+
+    // ==========================================
+    // 4. EMBLEM INTERACTIVE INSPECTOR
+    // ==========================================
+    function selectSymbolPart(partKey) {
+      const data = SYMBOL_DATA[partKey];
+      if (!data) return;
+
+      // Update Detail Display
+      const titleEl = document.getElementById('symbol-card-title');
+      const descEl = document.getElementById('symbol-card-desc');
+      const noteEl = document.getElementById('symbol-card-footnote');
+
+      if (titleEl) {
+        titleEl.innerHTML = `<i data-lucide="${data.icon}" style="width:20px;height:20px;stroke:${data.color};"></i><span>${data.title}</span>`;
+      }
+      if (descEl) descEl.textContent = data.desc;
+      if (noteEl) noteEl.textContent = data.note;
+
+      // Update Buttons
+      const buttons = document.querySelectorAll('.symbol-btn');
+      buttons.forEach(btn => btn.classList.remove('active'));
+      const activeBtn = document.getElementById(`btn-sym-${partKey}`);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      // Re-initialize Lucide Icons for dynamic icon
+      if (window.lucide && window.lucide.createIcons) {
+        window.lucide.createIcons();
+      }
+    }
+
+    // ==========================================
+    // 5. PROJECTS REPOSITORY FILTER & SEARCH
+    // ==========================================
+    function filterProjects(category) {
+      appState.activeCategory = category;
+
+      // Update active chip
+      const chips = document.querySelectorAll('.filter-chip');
+      chips.forEach(chip => {
+        const text = chip.textContent.toLowerCase();
+        if (category === 'all' && text.includes('all')) {
+          chip.classList.add('active');
+        } else if (category === 'climate' && text.includes('climate')) {
+          chip.classList.add('active');
+        } else if (category === 'water' && text.includes('water')) {
+          chip.classList.add('active');
+        } else if (category === 'air' && text.includes('air quality')) {
+          chip.classList.add('active');
+        } else if (category === 'desert' && text.includes('desertification')) {
+          chip.classList.add('active');
+        } else {
+          chip.classList.remove('active');
+        }
+      });
+
+      renderProjects();
+    }
+
+    function searchProjects(query) {
+      appState.searchQuery = query.toLowerCase().trim();
+      renderProjects();
+    }
+
+    function renderProjects() {
+      const container = document.getElementById('projects-container');
+      if (!container) return;
+
+      const filtered = PROJECTS_DATABASE.filter(item => {
+        const matchesCategory = (appState.activeCategory === 'all') || (item.category === appState.activeCategory);
+        const matchesSearch = !appState.searchQuery ||
+          item.title.toLowerCase().includes(appState.searchQuery) ||
+          item.desc.toLowerCase().includes(appState.searchQuery) ||
+          item.partner.toLowerCase().includes(appState.searchQuery);
+        return matchesCategory && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div style="grid-column: 1 / -1; padding: var(--space-xl); text-align: center; background: var(--surface-container-low); border: 1px dashed var(--outline-variant); border-radius: var(--rounded);">
+            <i data-lucide="search-x" style="width: 32px; height: 32px; stroke: var(--tertiary); margin: 0 auto var(--space-sm);"></i>
+            <h4 style="font-size: 1.1rem; color: var(--primary);">No Matching Projects Found</h4>
+            <p style="font-size: 0.85rem; color: var(--on-surface-variant); margin-top: 4px;">Please adjust your category filter or search keywords and try again.</p>
+          </div>
+        `;
+        if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => `
+        <article class="project-card" id="card-${item.id}">
+          <div>
+            <div class="project-tag-row">
+              <span class="project-partner-badge">${item.partner}</span>
+              <span class="project-year-badge">${item.year}</span>
+            </div>
+            <h3 class="project-title">${item.title}</h3>
+            <p class="project-desc">${item.desc}</p>
+          </div>
+          <div class="project-metrics-strip">
+            <div>
+              <div class="project-metric-label">${item.metric1Label}</div>
+              <div class="project-metric-val">${item.metric1Val}</div>
+            </div>
+            <div>
+              <div class="project-metric-label">${item.metric2Label}</div>
+              <div class="project-metric-val">${item.metric2Val}</div>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      if (window.lucide && window.lucide.createIcons) {
+        window.lucide.createIcons();
+      }
+    }
+
+    // ==========================================
+    // 6. SPRING FLOOD RUNOFF CALCULATOR
+    // ==========================================
+    function updateFloodModel() {
+      const snowEl = document.getElementById('calc-snow-depth');
+      const tempEl = document.getElementById('calc-temp-rate');
+      const frostEl = document.getElementById('calc-soil-frost');
+      const capEl = document.getElementById('calc-culvert-cap');
+
+      if (!snowEl || !tempEl || !frostEl || !capEl) return;
+
+      const snow = parseFloat(snowEl.value);
+      const temp = parseFloat(tempEl.value);
+      const frost = parseFloat(frostEl.value);
+      const culvertCap = parseFloat(capEl.value);
+
+      // Update Labels
+      const dispSnow = document.getElementById('disp-snow-depth');
+      const dispTemp = document.getElementById('disp-temp-rate');
+      const dispCap = document.getElementById('disp-culvert-cap');
+      const dispFrost = document.getElementById('disp-soil-frost');
+
+      if (dispSnow) dispSnow.textContent = `${snow} cm`;
+      if (dispTemp) dispTemp.textContent = `+${temp.toFixed(1)} °C / day`;
+      if (dispCap) dispCap.textContent = `${culvertCap.toFixed(1)} m³/sec`;
+      if (dispFrost) {
+        if (frost === 1.3) dispFrost.textContent = `Deep Frost (Very Low Infiltration)`;
+        else if (frost === 1.0) dispFrost.textContent = `Moderate Frost (Medium Infiltration)`;
+        else dispFrost.textContent = `Light Frost (High Infiltration)`;
+      }
+
+      const snowWaterEq = snow * 2.2;
+      const meltIntensity = temp * 1.8;
+      const baseAreaRunoffFactor = 0.055;
+
+      const peakFlow = (snowWaterEq * (meltIntensity / 24) * frost * baseAreaRunoffFactor).toFixed(1);
+      const fillPercentage = ((parseFloat(peakFlow) / culvertCap) * 100).toFixed(1);
+
+      const flowEl = document.getElementById('calc-peak-flow');
+      const fillEl = document.getElementById('calc-fill-pct');
+      const badgeEl = document.getElementById('calc-risk-badge');
+      const recEl = document.getElementById('calc-recommendation');
+
+      if (flowEl) flowEl.textContent = `${peakFlow} m³/s`;
+      if (fillEl) fillEl.textContent = `${fillPercentage}%`;
+
+      if (badgeEl && recEl) {
+        badgeEl.className = 'risk-badge';
+        if (fillPercentage < 65) {
+          badgeEl.classList.add('risk-low');
+          badgeEl.textContent = 'NORMAL LEVEL';
+          recEl.textContent = `Spring snowmelt load is within safe culvert discharge limits (${fillPercentage}%). Standard seasonal inspection is sufficient.`;
+        } else if (fillPercentage <= 95) {
+          badgeEl.classList.add('risk-medium');
+          badgeEl.textContent = 'ADVISORY LEVEL';
+          recEl.textContent = `Snowmelt runoff has reached ${fillPercentage}% of culvert capacity. Clearing ice and sediment from inlets and deploying an emergency monitoring team is recommended.`;
+        } else {
+          badgeEl.classList.add('risk-high');
+          badgeEl.textContent = 'CRITICAL DANGER LEVEL';
+          recEl.textContent = `WARNING: Estimated peak runoff (${peakFlow} m³/s) exceeds culvert capacity (${fillPercentage}%), posing a severe risk of railway embankment washout! Open auxiliary spillways and deploy emergency protection measures immediately!`;
+        }
+      }
+
+      appState.floodInputs = { snowDepth: snow, tempRate: temp, soilFrost: frost, culvertCap: culvertCap };
+    }
+
+    function restoreFloodModelInputs(data) {
+      if (!data) return;
+      const snowEl = document.getElementById('calc-snow-depth');
+      const tempEl = document.getElementById('calc-temp-rate');
+      const frostEl = document.getElementById('calc-soil-frost');
+      const capEl = document.getElementById('calc-culvert-cap');
+
+      if (snowEl && data.snowDepth) snowEl.value = data.snowDepth;
+      if (tempEl && data.tempRate) tempEl.value = data.tempRate;
+      if (frostEl && data.soilFrost) frostEl.value = data.soilFrost;
+      if (capEl && data.culvertCap) capEl.value = data.culvertCap;
+
+      updateFloodModel();
+    }
+
+    // ==========================================
+    // 7. BYLAWS ACCORDION
+    // ==========================================
+    function toggleBylaw(btn) {
+      const parent = btn.closest('.bylaw-item');
+      if (!parent) return;
+      parent.classList.toggle('open');
+    }
+
+    // ==========================================
+    // 8. MEMBERSHIP APPLICATION & PERSISTENCE
+    // ==========================================
+    function selectTier(tierName) {
+      const tierInput = document.getElementById('form-tier-val');
+      if (tierInput) tierInput.value = tierName;
+
+      const cards = document.querySelectorAll('.tier-card');
+      cards.forEach(card => card.classList.remove('selected'));
+
+      if (tierName.includes('Regular')) {
+        const c = document.getElementById('tier-regular');
+        if (c) c.classList.add('selected');
+      } else if (tierName.includes('Young')) {
+        const c = document.getElementById('tier-young');
+        if (c) c.classList.add('selected');
+      } else if (tierName.includes('Institutional')) {
+        const c = document.getElementById('tier-corp');
+        if (c) c.classList.add('selected');
+      } else {
+        const c = document.getElementById('tier-honor');
+        if (c) c.classList.add('selected');
+      }
+
+      updateLiveCard();
+    }
+
+    function updateLiveCard() {
+      const lname = document.getElementById('m-lastname')?.value || '';
+      const fname = document.getElementById('m-firstname')?.value || '';
+      const workplace = document.getElementById('m-workplace')?.value || 'Research Institution';
+      const field = document.getElementById('m-field')?.value || 'Meteorology & Environmental Researcher';
+      const tier = document.getElementById('form-tier-val')?.value || 'Regular Member';
+
+      const nameDisp = document.getElementById('card-name-disp');
+      const roleDisp = document.getElementById('card-role-disp');
+      const orgDisp = document.getElementById('card-org-disp');
+
+      const fullName = (lname || fname) ? `${lname} ${fname}`.trim() : 'Your Name Appears Here';
+      if (nameDisp) nameDisp.textContent = fullName;
+      if (roleDisp) roleDisp.textContent = `${tier.split('(')[0].trim()} | ${field}`;
+      if (orgDisp) orgDisp.textContent = `Organization: ${workplace}`;
+    }
+
+    async function handleMembershipSubmit(event) {
+      event.preventDefault();
+
+      const appData = {
+        lastname: document.getElementById('m-lastname')?.value || '',
+        firstname: document.getElementById('m-firstname')?.value || '',
+        reg: document.getElementById('m-reg')?.value || '',
+        phone: document.getElementById('m-phone')?.value || '',
+        email: document.getElementById('m-email')?.value || '',
+        workplace: document.getElementById('m-workplace')?.value || '',
+        field: document.getElementById('m-field')?.value || '',
+        bio: document.getElementById('m-bio')?.value || '',
+        tier: document.getElementById('form-tier-val')?.value || 'Regular Member',
+        submittedAt: new Date().toISOString(),
+        status: 'Confirmed'
+      };
+
+      appState.savedApplication = appData;
+
+      if (window.notebookAppApi && window.notebookAppApi.setAppState) {
+        try {
+          await window.notebookAppApi.setAppState({
+            savedApplication: appData,
+            floodInputs: appState.floodInputs
+          });
+        } catch (err) {
+          console.warn('Persist error:', err);
+        }
+      }
+
+      const feedback = document.getElementById('form-feedback');
+      if (feedback) {
+        feedback.className = 'status-msg-box success';
+        feedback.innerHTML = `✓ Thank you! Your <strong>${appData.tier.split('(')[0].trim()}</strong> application has been received and registered.`;
+        feedback.style.display = 'inline-flex';
+      }
+
+      showSavedBanner(appData);
+    }
+
+    async function saveApplicationDraft() {
+      const draftData = {
+        lastname: document.getElementById('m-lastname')?.value || '',
+        firstname: document.getElementById('m-firstname')?.value || '',
+        reg: document.getElementById('m-reg')?.value || '',
+        phone: document.getElementById('m-phone')?.value || '',
+        email: document.getElementById('m-email')?.value || '',
+        workplace: document.getElementById('m-workplace')?.value || '',
+        field: document.getElementById('m-field')?.value || '',
+        bio: document.getElementById('m-bio')?.value || '',
+        tier: document.getElementById('form-tier-val')?.value || 'Regular Member',
+        submittedAt: new Date().toISOString(),
+        status: 'Draft'
+      };
+
+      appState.savedApplication = draftData;
+
+      if (window.notebookAppApi && window.notebookAppApi.setAppState) {
+        try {
+          await window.notebookAppApi.setAppState({
+            savedApplication: draftData,
+            floodInputs: appState.floodInputs
+          });
+        } catch (err) {
+          console.warn('Draft save error:', err);
+        }
+      }
+
+      const feedback = document.getElementById('form-feedback');
+      if (feedback) {
+        feedback.className = 'status-msg-box draft';
+        feedback.innerHTML = `ℹ Application draft saved successfully.`;
+        feedback.style.display = 'inline-flex';
+      }
+
+      showSavedBanner(draftData);
+    }
+
+    function showSavedBanner(data) {
+      const banner = document.getElementById('saved-state-banner');
+      const text = document.getElementById('saved-summary-text');
+      if (!banner || !text) return;
+
+      const dateStr = data.submittedAt ? new Date(data.submittedAt).toLocaleDateString('en-US') : '';
+      text.textContent = `${data.firstname} (${data.tier.split('(')[0].trim()}) - Status: ${data.status} [${dateStr}]`;
+      banner.style.display = 'block';
+    }
+
+    function restoreFormFromState(data) {
+      if (!data) return;
+      if (document.getElementById('m-lastname')) document.getElementById('m-lastname').value = data.lastname || '';
+      if (document.getElementById('m-firstname')) document.getElementById('m-firstname').value = data.firstname || '';
+      if (document.getElementById('m-reg')) document.getElementById('m-reg').value = data.reg || '';
+      if (document.getElementById('m-phone')) document.getElementById('m-phone').value = data.phone || '';
+      if (document.getElementById('m-email')) document.getElementById('m-email').value = data.email || '';
+      if (document.getElementById('m-workplace')) document.getElementById('m-workplace').value = data.workplace || '';
+      if (document.getElementById('m-field') && data.field) document.getElementById('m-field').value = data.field;
+      if (document.getElementById('m-bio')) document.getElementById('m-bio').value = data.bio || '';
+      if (data.tier) selectTier(data.tier);
+
+      updateLiveCard();
+      showSavedBanner(data);
+    }
+
+    async function clearSavedDraft() {
+      appState.savedApplication = null;
+      if (window.notebookAppApi && window.notebookAppApi.setAppState) {
+        try {
+          await window.notebookAppApi.setAppState({
+            savedApplication: null,
+            floodInputs: appState.floodInputs
+          });
+        } catch (err) {
+          console.warn(err);
+        }
+      }
+
+      const banner = document.getElementById('saved-state-banner');
+      if (banner) banner.style.display = 'none';
+
+      const feedback = document.getElementById('form-feedback');
+      if (feedback) feedback.style.display = 'none';
+    }
+
+    // ==========================================
+    // 9. INQUIRY FORM HANDLER
+    // ==========================================
+    function handleInquirySubmit(event) {
+      event.preventDefault();
+      const feedback = document.getElementById('inquiry-feedback');
+      if (feedback) {
+        feedback.className = 'status-msg-box success';
+        feedback.textContent = `✓ Your inquiry has been received. We will contact you shortly.`;
+        feedback.style.display = 'inline-flex';
+      }
+      const form = document.getElementById('inquiry-form');
+      if (form) form.reset();
+    }
+  </script>
+</body>
+</html>
